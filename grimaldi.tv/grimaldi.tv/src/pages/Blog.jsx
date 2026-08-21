@@ -1,18 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { studioSupabase } from '@/lib/studioSupabaseClient';
 import { motion } from 'framer-motion';
-import { Calendar, Newspaper, Lock } from 'lucide-react';
+import { Calendar, Newspaper } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
-import EmailGate from '../components/episodes/EmailGate';
-import { useAuth } from '@/lib/AuthContext';
 
 export default function Blog() {
-  const { isAuthenticated } = useAuth();
-  const [unlocked, setUnlocked] = useState(() => !!localStorage.getItem('dgp_subscriber_email'));
-  const isUnlocked = isAuthenticated || unlocked;
-
   const { data: posts = [], isLoading, isError } = useQuery({
     queryKey: ['studio-blog-posts'],
     queryFn: async () => {
@@ -25,9 +18,6 @@ export default function Blog() {
       return data;
     },
   });
-
-  const visiblePosts = isUnlocked ? posts : posts.slice(0, 3);
-  const showGate = !isUnlocked && posts.length > 3;
 
   return (
     <div className="min-h-screen py-24 px-6 relative">
@@ -42,11 +32,6 @@ export default function Blog() {
             <Newspaper className="w-6 h-6 text-primary" />
             <h1 className="font-display text-4xl sm:text-5xl font-bold text-foreground">Blog</h1>
           </div>
-          {!isUnlocked && (
-            <span className="text-xs bg-primary/20 text-primary border border-primary/30 px-3 py-1 rounded-full font-medium flex items-center gap-1.5">
-              <Lock className="w-3 h-3" /> 3 Free Posts Preview
-            </span>
-          )}
         </div>
         <p className="text-muted-foreground text-lg mb-12">Commentary and analysis from Drew Grimaldi</p>
 
@@ -69,7 +54,7 @@ export default function Blog() {
         ) : (
           <>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {visiblePosts.map((post, i) => (
+              {posts.map((post, i) => (
                 <motion.div
                   key={post.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -104,18 +89,6 @@ export default function Blog() {
                 </motion.div>
               ))}
             </div>
-
-            {showGate && (
-              <div className="mt-16">
-                <EmailGate
-                  onUnlock={() => setUnlocked(true)}
-                  title="Unlock Remaining Blog Posts"
-                  description={`You're viewing 3 free blog posts. Sign in or enter your email below to unlock the remaining ${posts.length - 3} posts.`}
-                  buttonText="Unlock All Posts →"
-                  icon={Lock}
-                />
-              </div>
-            )}
           </>
         )}
       </div>

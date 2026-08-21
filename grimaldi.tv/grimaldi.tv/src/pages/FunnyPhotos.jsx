@@ -1,20 +1,16 @@
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Image, Plus, X, Upload, Share2, Lock } from 'lucide-react';
+import { Image, Plus, X, Upload, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/lib/AuthContext';
-import EmailGate from '../components/episodes/EmailGate';
 import { Link } from 'react-router-dom';
 
 export default function FunnyPhotos() {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const isAdmin = user?.role === 'admin';
-
-  const [unlocked, setUnlocked] = useState(() => !!localStorage.getItem('dgp_subscriber_email'));
-  const isUnlocked = isAuthenticated || unlocked;
 
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
@@ -46,8 +42,7 @@ export default function FunnyPhotos() {
     setUploading(false);
   };
 
-  const visiblePhotos = isUnlocked ? photos : photos.slice(0, 3);
-  const showGate = !isUnlocked && photos.length > 3;
+
 
   return (
     <div className="min-h-screen py-24 px-6 relative">
@@ -60,11 +55,6 @@ export default function FunnyPhotos() {
             <div>
               <div className="flex items-center gap-3">
                 <h1 className="font-display text-4xl sm:text-5xl font-bold text-foreground">Photo Gallery</h1>
-                {!isUnlocked && (
-                  <span className="text-xs bg-primary/20 text-primary border border-primary/30 px-3 py-1 rounded-full font-medium flex items-center gap-1.5">
-                    <Lock className="w-3 h-3" /> 3 Free Photos Preview
-                  </span>
-                )}
               </div>
               <p className="mt-1 text-muted-foreground text-lg">A collection of laughs</p>
             </div>
@@ -98,7 +88,7 @@ export default function FunnyPhotos() {
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {visiblePhotos.map((photo) => (
+              {photos.map((photo) => (
                 <div key={photo.id} className="group relative bg-card rounded-2xl border border-border/50 overflow-hidden hover:border-primary/30 transition-all duration-300 aspect-square flex flex-col">
                   <Link to={`/FunnyPhotos/${photo.id}`} className="flex-1 flex items-center justify-center bg-secondary overflow-hidden">
                     <img src={photo.image_url} alt={photo.title || 'Funny photo'} className="w-full h-full object-contain" />
@@ -133,18 +123,6 @@ export default function FunnyPhotos() {
                 </div>
               ))}
             </div>
-
-            {showGate && (
-              <div className="mt-16">
-                <EmailGate
-                  onUnlock={() => setUnlocked(true)}
-                  title="Unlock Full Photo Gallery"
-                  description={`You're viewing 3 free photos. Sign in or enter your email below to unlock the remaining ${photos.length - 3} photos in the gallery.`}
-                  buttonText="Unlock Gallery →"
-                  icon={Lock}
-                />
-              </div>
-            )}
           </>
         )}
       </div>

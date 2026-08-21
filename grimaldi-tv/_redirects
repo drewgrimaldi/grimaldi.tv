@@ -1,0 +1,6 @@
+/rss /rss.xml 301
+/feed /rss.xml 301
+/feed.xml /rss.xml 301
+/FunnyPhotos/rss.xml /funny-photos.xml 301
+/FunnyPhotos/feed.xml /funny-photos.xml 301
+/* /index.html 200

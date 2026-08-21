@@ -11,6 +11,8 @@ const navLinks = [
   { label: 'Photo Gallery', path: '/FunnyPhotos' },
   { label: 'Blog', path: '/Blog' },
   { label: 'Sports Analysis', path: 'https://ai.grimaldi.tv', isExternal: true },
+  { label: 'UFC / MMA', path: 'https://ufc.grimaldi.tv', isExternal: true },
+  { label: 'Tennis (ATP/WTA)', path: 'https://tennis.grimaldi.tv', isExternal: true },
   { label: 'Podcast Merchandise', path: '/Store' },
   { label: 'Press & Upcoming Guests', path: '/PressEvents' },
 ];

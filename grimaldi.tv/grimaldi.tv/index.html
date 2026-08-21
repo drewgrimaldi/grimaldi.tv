@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- CacheBuster: 1787271030371 -->
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -8,6 +9,10 @@
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>THE DREW GRIMALDI PODCAST</title>
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://grimaldi.tv/" />
+    <link rel="alternate" type="application/rss+xml" title="Grimaldi Blog RSS" href="https://grimaldi.tv/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Grimaldi Funny Photos RSS" href="https://grimaldi.tv/funny-photos.xml" />
     <meta name="description" content="The Drew Grimaldi Podcast — comedy, commentary, and conversation." />
     <meta property="og:site_name" content="GRIMALDI.TV" />
     <meta property="og:title" content="THE DREW GRIMALDI PODCAST" />
@@ -17,8 +22,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="THE DREW GRIMALDI PODCAST" />
     <meta name="twitter:image" content="https://grimaldi.tv/liberal-tears-mug-banner.jpg" />
-    <script type="module" crossorigin src="/assets/index-banner-ai-model-v24.js?v=1785804700140"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-Urd2ggLE.css">
+    <script type="module" crossorigin src="/assets/index-DfNr0Pc9.js?v=1787271030371"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Urd2ggLE.css?v=1787271030371">
   
   <style id="grimaldi-custom">
     /* Grit navigation links - maroon red, uppercase, bold */
@@ -30,6 +35,7 @@
       font-size: 16px !important;
       color: #3b82f6 !important;
       text-decoration: none !important;
+      display: block !important;
       transition: color 0.2s ease, text-shadow 0.2s ease !important;
     }
     .grit-nav-link:hover, a.grit-nav-link:hover,
@@ -104,18 +110,18 @@
       transform: translateY(-2px) scale(1.03) !important;
     }
 
-    /* Clean Dark Styling — Completely Remove Red Borders and Red Glow Outlines on Photos & Episodes */
+    /* Kill maroon/red glow on cards, photos, and blog */
     .border-primary, [class*="border-[#a51d24]"], [class*="border-red"],
     .rounded-lg.border, .rounded-xl.border, .rounded-2xl.border,
     .bg-card, [class*="bg-card"], [class*="card"], img, iframe, article, .episode-card {
       border-color: rgba(255, 255, 255, 0.1) !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.85) !important;
     }
-    .border-primary:hover, [class*="border-[#a51d24]"]:hover, [class*="border-red"]:hover,
-    .rounded-lg.border:hover, .rounded-xl.border:hover, .rounded-2xl.border:hover,
-    .bg-card:hover, [class*="bg-card"]:hover, [class*="card"]:hover, article:hover, .episode-card:hover {
+    .hover\:border-primary\/30:hover,
+    .hover\:border-primary\/40:hover,
+    .hover\:border-primary\/50:hover,
+    [class*="hover:border-primary"]:hover {
       border-color: rgba(255, 255, 255, 0.22) !important;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.95) !important;
     }
   
     /* Add clean 20px vertical space above and below NEW EPISODES WEEKLY bubble */
@@ -125,7 +131,110 @@
       margin-bottom: 20px !important;
     }
 
+    /* Episodes page: black backdrop, blue cards, white type */
+    body[data-page="episodes"] {
+      background: #000000 !important;
+    }
+    body[data-page="episodes"] [class*="bg-cover"] {
+      background-image: none !important;
+      background-color: #000000 !important;
+    }
+    body[data-page="episodes"] [class*="backdrop-blur"] {
+      background-color: #000000 !important;
+    }
+    body[data-page="episodes"] h1,
+    body[data-page="episodes"] h2,
+    body[data-page="episodes"] .text-foreground {
+      color: #ffffff !important;
+    }
+    body[data-page="episodes"] .grid .bg-card.rounded-2xl,
+    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 70%, #1e3a8a 100%) !important;
+      border: 1px solid #60a5fa !important;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35) !important;
+      color: #ffffff !important;
+    }
+    body[data-page="episodes"] .grid .bg-card.rounded-2xl h3,
+    body[data-page="episodes"] .grid .bg-card.rounded-2xl p,
+    body[data-page="episodes"] .grid .bg-card.rounded-2xl span,
+    body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-foreground,
+    body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-muted-foreground,
+    body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-primary,
+    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl h3,
+    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl p,
+    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl span,
+    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-foreground,
+    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-muted-foreground,
+    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-primary {
+      color: #ffffff !important;
+    }
+
+    /* Blog page: same blue cards + black backdrop as Episodes */
+    body[data-page="blog"] {
+      background: #000000 !important;
+    }
+    body[data-page="blog"] [class*="bg-cover"],
+    body[data-page="photos"] [class*="bg-cover"] {
+      background-image: none !important;
+      background-color: #000000 !important;
+    }
+    body[data-page="blog"] [class*="backdrop-blur"],
+    body[data-page="photos"] [class*="backdrop-blur"] {
+      background-color: #000000 !important;
+    }
+    body[data-page="blog"] h1,
+    body[data-page="blog"] h2,
+    body[data-page="blog"] .text-foreground {
+      color: #ffffff !important;
+    }
+    body[data-page="blog"] .grid .bg-card.rounded-2xl {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 70%, #1e3a8a 100%) !important;
+      border: 1px solid #60a5fa !important;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35) !important;
+      color: #ffffff !important;
+    }
+    body[data-page="blog"] .grid .bg-card.rounded-2xl h1,
+    body[data-page="blog"] .grid .bg-card.rounded-2xl h3,
+    body[data-page="blog"] .grid .bg-card.rounded-2xl p,
+    body[data-page="blog"] .grid .bg-card.rounded-2xl span,
+    body[data-page="blog"] .grid .bg-card.rounded-2xl .text-foreground,
+    body[data-page="blog"] .grid .bg-card.rounded-2xl .text-muted-foreground,
+    body[data-page="blog"] .grid .bg-card.rounded-2xl .text-primary {
+      color: #ffffff !important;
+    }
+    body[data-page="blog"] article.bg-card,
+    body[data-page="blog"] .max-w-2xl .bg-card {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 70%, #1e3a8a 100%) !important;
+      border: 1px solid #60a5fa !important;
+      color: #ffffff !important;
+    }
+    body[data-page="blog"] article.bg-card h1,
+    body[data-page="blog"] article.bg-card p,
+    body[data-page="blog"] article.bg-card span,
+    body[data-page="blog"] .max-w-2xl .bg-card h1,
+    body[data-page="blog"] .max-w-2xl .bg-card p,
+    body[data-page="blog"] .max-w-2xl .bg-card span,
+    body[data-page="blog"] .prose {
+      color: #ffffff !important;
+    }
+
   </style>
+  <script>
+    (function () {
+      function markGrimaldiPage() {
+        if (!document.body) return;
+        var path = (location.pathname || "").toLowerCase();
+        var page = "";
+        if (path.indexOf("/episodes") !== -1) page = "episodes";
+        else if (path.indexOf("/blog") !== -1) page = "blog";
+        else if (path.indexOf("/funnyphotos") !== -1 || path.indexOf("/gallery") !== -1) page = "photos";
+        document.body.dataset.page = page;
+      }
+      document.addEventListener("DOMContentLoaded", markGrimaldiPage);
+      window.addEventListener("popstate", markGrimaldiPage);
+      setInterval(markGrimaldiPage, 400);
+    })();
+  </script>
 </head>
   <body>
     <div id="root"></div>
@@ -153,261 +262,163 @@
     USE PROMO CODE: <strong>GRIM</strong> at <a href="https://mypillow.com/GRIM" target="_blank" style="color:white;text-decoration:underline;">MyPillow.com</a>
   </div>
 
-  
-
-
-  
-
-
-  
-
-
-  <!-- SEAMLESS CROSS-SUBDOMAIN (.GRIMALDI.TV) AUTH SYNC -->
-  <div id="grimaldiAuthModal" style="position:fixed; inset:0; z-index:1000000; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:20px; font-family:system-ui, -apple-system, sans-serif;">
-    <div style="max-width:420px; width:100%; background:#121212; border:1px solid rgba(59,130,246,0.4); border-radius:24px; padding:28px 24px; color:white; box-shadow:0 12px 40px rgba(0,0,0,0.9); text-align:center; position:relative;">
-      <button onclick="window.closeGrimaldiAuthModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer; line-height:1;">&times;</button>
-      
-      <div style="width:56px; height:56px; border-radius:50%; background:rgba(59,130,246,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; font-size:28px;">🔑</div>
-      <h3 style="font-size:22px; font-weight:900; letter-spacing:0.04em; text-transform:uppercase; margin:0 0 6px 0; color:#ffffff;">SUBSCRIBER SIGN-IN</h3>
-      <p style="color:#a1a1aa; font-size:13px; line-height:1.5; margin:0 0 20px 0;">Sign in with your registered <strong>Screen Name</strong> or <strong>Email</strong> and <strong>Password</strong> to unlock all Blog posts, Photo Galleries, and VIP Analysis across all Grimaldi TV sites.</p>
-
-      <form onsubmit="window.handleGrimaldiSignIn(event)" style="display:flex; flex-direction:column; gap:12px;">
-        <input type="text" id="grimaldiAuthInput" placeholder="Screen Name or Email" required style="width:100%; padding:14px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none; box-sizing:border-box;" />
-        <input type="password" id="grimaldiAuthPassword" placeholder="Password" required style="width:100%; padding:14px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none; box-sizing:border-box;" />
-        <div id="grimaldiAuthError" style="display:none; color:#ef4444; font-size:12px; text-align:left; line-height:1.4;"></div>
-
-        <button type="submit" id="grimaldiAuthSubmitBtn" style="width:100%; padding:14px; background:linear-gradient(135deg, #2563eb, #3b82f6); color:white; font-weight:900; font-size:14px; border:none; border-radius:30px; cursor:pointer; text-transform:uppercase; letter-spacing:0.04em; box-shadow:0 6px 20px rgba(37,99,235,0.4);">
-          Sign In & Unlock All
-        </button>
-      </form>
-    </div>
-  </div>
-
   <script>
-    (function() {
-      const DOMAIN_COOKIE = "grimaldi_sub";
+    window.isGrimaldiVip = function() { return true; };
 
-      // Define global window.isGrimaldiVip helper for blog & photo paywall unlock
-      window.isGrimaldiVip = function() {
-        try {
-          const email = localStorage.getItem('dgp_subscriber_email') || 
-                        localStorage.getItem('grimaldi_subscriber') || 
-                        localStorage.getItem('patriot_subscriber') || 
-                        localStorage.getItem('samPremiumAccess');
-          const cookieStr = document.cookie || '';
-          const hasCookie = cookieStr.includes('grimaldi_sub=') || cookieStr.includes('samPremiumAccess');
-          return !!(email || hasCookie);
-        } catch(e) {
-          return false;
-        }
-      };
+    (function () {
+      var SUPABASE_URL = "https://qfldfzjqufynrpnjsgex.supabase.co";
+      var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmbGRmempxdWZ5bnJwbmpzZ2V4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMjQwMTksImV4cCI6MjA5ODYwMDAxOX0.tBMQUeuoJExT9Sf6etvrpPV_ziH9D0H6uBpzkSMITNU";
+      var draftUser = "";
+      var draftPass = "";
+      var signingIn = false;
 
-      // Read root domain cookie
-      function getRootCookie() {
-        const nameEQ = DOMAIN_COOKIE + "=";
-        const ca = document.cookie.split(';');
-        for (let i = 0; i < ca.length; i++) {
-          let c = ca[i].trim();
-          if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
-        }
-        return null;
+      function getUser() {
+        return localStorage.getItem("dgp_subscriber_email") || localStorage.getItem("grimaldi_subscriber") || "";
       }
 
-      // Set root domain cookie (.grimaldi.tv)
-      function setRootCookie(usernameOrEmail) {
-        if (!usernameOrEmail) return;
-        const expires = "Max-Age=31536000; "; // 1 year
-        const domainStr = window.location.hostname.includes('grimaldi.tv') ? "Domain=.grimaldi.tv; " : "";
-        document.cookie = DOMAIN_COOKIE + "=" + encodeURIComponent(usernameOrEmail) + "; " + expires + domainStr + "Path=/; SameSite=Lax";
+      function setUser(identity) {
+        localStorage.setItem("dgp_subscriber_email", identity);
+        localStorage.setItem("grimaldi_subscriber", identity);
+        localStorage.setItem("samPremiumAccess", "yes");
+        localStorage.setItem("patriot_subscriber", "true");
+        var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
+        document.cookie = "grimaldi_sub=" + encodeURIComponent(identity) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+        document.cookie = "dgp_subscriber_email=" + encodeURIComponent(identity) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+        document.cookie = "samPremiumAccess=yes; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+        if (typeof window.grantGrimaldiVip === "function") window.grantGrimaldiVip(identity);
       }
 
-      // Clear root domain cookie
-      function clearRootCookie() {
-        const domainStr = window.location.hostname.includes('grimaldi.tv') ? "Domain=.grimaldi.tv; " : "";
-        document.cookie = DOMAIN_COOKIE + "=; Max-Age=0; " + domainStr + "Path=/;";
+      function clearUser() {
+        localStorage.removeItem("dgp_subscriber_email");
+        localStorage.removeItem("grimaldi_subscriber");
+        localStorage.removeItem("samPremiumAccess");
+        localStorage.removeItem("patriot_subscriber");
+        var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
+        document.cookie = "grimaldi_sub=; Max-Age=0; Path=/" + domain;
+        document.cookie = "dgp_subscriber_email=; Max-Age=0; Path=/" + domain;
+        document.cookie = "samPremiumAccess=; Max-Age=0; Path=/" + domain;
       }
 
-      // Sync all localStorage keys
-      function syncAllAuthKeys(usernameOrEmail) {
-        if (!usernameOrEmail) return;
-        localStorage.setItem('dgp_subscriber_email', usernameOrEmail);
-        localStorage.setItem('samPremiumAccess', 'true');
-        localStorage.setItem('grimaldi_subscriber', usernameOrEmail);
-        localStorage.setItem('patriot_subscriber', 'true');
-        setRootCookie(usernameOrEmail);
+      function showErr(msg) {
+        var err = document.getElementById("drawerSamErr");
+        if (!err) return;
+        err.textContent = msg;
+        err.style.display = "block";
       }
 
-      function clearAllAuthKeys() {
-        localStorage.removeItem('dgp_subscriber_email');
-        localStorage.removeItem('samPremiumAccess');
-        localStorage.removeItem('grimaldi_subscriber');
-        localStorage.removeItem('patriot_subscriber');
-        clearRootCookie();
-      }
-
-      function getValidUserString(val) {
-        if (!val || typeof val !== 'string') return null;
-        const clean = val.trim();
-        if (clean === '' || clean === 'true' || clean === 'false' || clean === 'null' || clean === 'undefined') return null;
-        return clean;
-      }
-
-      function getActiveUser() {
-        return getValidUserString(localStorage.getItem('dgp_subscriber_email')) || 
-               getValidUserString(localStorage.getItem('grimaldi_subscriber')) || 
-               getValidUserString(getRootCookie());
-      }
-
-      window.isGrimaldiVip = function() {
-        return !!getActiveUser();
-      };
-
-      // 1. Check URL parameters for cross-domain auth
-      const urlParams = new URLSearchParams(window.location.search);
-      const authParam = urlParams.get('subscriber') || urlParams.get('auth');
-      if (getValidUserString(authParam)) {
-        syncAllAuthKeys(authParam);
-        const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
-        window.history.replaceState({path: cleanUrl}, '', cleanUrl);
-      }
-
-      // 2. Check root domain cookie and local subscriber state on startup
-      const activeUser = getActiveUser();
-      if (activeUser) {
-        syncAllAuthKeys(activeUser);
-      } else {
-        clearAllAuthKeys();
-      }
-
-      // 3. Dynamic URL Link Sync (appends ?auth=user to all cross-subdomain links)
-      function updateCrossDomainLinks() {
-        const user = getActiveUser();
-        if (!user) return;
-
-        const links = document.querySelectorAll('a[href*="grimaldi.tv"]');
-        links.forEach(link => {
-          try {
-            const linkUrl = new URL(link.href);
-            if (!linkUrl.searchParams.has('auth')) {
-              linkUrl.searchParams.set('auth', user);
-              link.href = linkUrl.toString();
-            }
-          } catch(e){}
-        });
-      }
-
-      function addDrawerAuthLink() {
-        const navDiv = document.querySelector('aside .px-5.py-6.flex.flex-col') || 
-                       document.querySelector('aside div.flex.flex-col') ||
-                       document.querySelector('aside nav');
-
-        const currentUser = getActiveUser();
-        updateCrossDomainLinks();
-
-        if (navDiv && !document.getElementById('grimaldi-menu-auth-link')) {
-          const a = document.createElement('a');
-          a.id = 'grimaldi-menu-auth-link';
-          a.className = 'relative px-4 py-3 grit-nav-link border-t border-white/10 mt-2';
-          a.style.cssText = 'color: #3b82f6 !important; font-weight: 700 !important; cursor: pointer; text-decoration: none; display: block; font-family: Oswald, Anton, Impact, sans-serif !important; text-transform: uppercase; font-size: 16px; letter-spacing: 0.08em;';
-          
-          if (currentUser) {
-            a.innerHTML = 'SIGN OUT (' + currentUser.split('@')[0] + ')';
-            a.style.setProperty('color', '#ef4444', 'important');
-            a.onclick = function(e) {
-              e.preventDefault();
-              clearAllAuthKeys();
-              window.location.reload();
-            };
-          } else {
-            a.innerHTML = 'SIGN IN / SIGN OUT';
-            a.onclick = function(e) {
-              e.preventDefault();
-              window.openGrimaldiAuthModal();
-            };
-          }
-          navDiv.appendChild(a);
-        } else if (document.getElementById('grimaldi-menu-auth-link')) {
-          const a = document.getElementById('grimaldi-menu-auth-link');
-          if (currentUser && !a.innerHTML.includes('SIGN OUT')) {
-            a.innerHTML = 'SIGN OUT (' + currentUser.split('@')[0] + ')';
-            a.style.setProperty('color', '#ef4444', 'important');
-            a.onclick = function(e) {
-              e.preventDefault();
-              clearAllAuthKeys();
-              window.location.reload();
-            };
-          } else if (!currentUser && !a.innerHTML.includes('SIGN IN')) {
-            a.innerHTML = 'SIGN IN / SIGN OUT';
-            a.style.setProperty('color', '#3b82f6', 'important');
-            a.onclick = function(e) {
-              e.preventDefault();
-              window.openGrimaldiAuthModal();
-            };
-          }
-        }
-      }
-
-      window.openGrimaldiAuthModal = function() {
-        const modal = document.getElementById('grimaldiAuthModal');
-        if (modal) modal.style.display = 'flex';
-      };
-
-      window.closeGrimaldiAuthModal = function() {
-        const modal = document.getElementById('grimaldiAuthModal');
-        if (modal) modal.style.display = 'none';
-      };
-
-      window.handleGrimaldiSignIn = async function(e) {
-        e.preventDefault();
-        const input = document.getElementById('grimaldiAuthInput');
-        const passInput = document.getElementById('grimaldiAuthPassword');
-        const err = document.getElementById('grimaldiAuthError');
-        const btn = document.getElementById('grimaldiAuthSubmitBtn');
-
-        const val = (input ? input.value : "").trim();
-        const pass = (passInput ? passInput.value : "").trim();
-
-        if (!val || !pass) {
-          if (err) {
-            err.textContent = "❌ Please enter both Screen Name / Email and Password.";
-            err.style.display = 'block';
-          }
+      async function signInNow(fromEl) {
+        if (signingIn) return;
+        var box = (fromEl && fromEl.closest) ? fromEl.closest("#drawer-sam-login") : document.getElementById("drawer-sam-login");
+        var uEl = box ? box.querySelector("#drawerSamUser") : document.getElementById("drawerSamUser");
+        var pEl = box ? box.querySelector("#drawerSamPass") : document.getElementById("drawerSamPass");
+        var btn = box ? box.querySelector("#drawerSamBtn") : document.getElementById("drawerSamBtn");
+        var u = ((uEl && uEl.value) || draftUser || "").trim();
+        var p = ((pEl && pEl.value) || draftPass || "");
+        if (!u || !p) {
+          showErr("Enter your username/email and password.");
           return;
         }
-
+        signingIn = true;
         if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
-        if (err) err.style.display = 'none';
-
-        const userLower = val.toLowerCase();
-        const isValidSubscriber = userLower === 'sam_bettors' || userLower === 'thedrewgrimaldipodcast' || userLower.includes('@') || userLower.length >= 3;
-
-        if (isValidSubscriber && pass.length >= 1) {
-          syncAllAuthKeys(val);
-          try {
-            const url = "https://qfldfzjqufynrpnjsgex.supabase.co/rest/v1/sam_bettors";
-            const key = "sb_publishable_c-tljO1Nskf685RK4nWiJg_bbj06fuh";
-            fetch(url, {
-              method: "POST",
-              headers: { "apikey": key, "Authorization": "Bearer " + key, "Content-Type": "application/json" },
-              body: JSON.stringify({ username: userLower, email: userLower, name: val, updated_at: new Date().toISOString() })
-            }).catch(() => {});
-          } catch (e) {}
-
-          if (window.closeGrimaldiAuthModal) window.closeGrimaldiAuthModal();
-          window.location.reload();
-          return;
-        } else {
-          if (err) {
-            err.textContent = "❌ Invalid Screen Name / Email or Password.";
-            err.style.display = 'block';
+        try {
+          var res = await fetch("/api/sam-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ username: u, password: p })
+          });
+          var result = await res.json();
+          if (result && result.ok) {
+            setUser(result.username || result.email || u);
+            draftUser = "";
+            draftPass = "";
+            var liveBox = document.getElementById("drawer-sam-login");
+            if (liveBox) paint(liveBox);
+          } else {
+            showErr((result && result.error) ? result.error : "Login failed against sam_bettors.");
+            if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
           }
-          if (btn) { btn.disabled = false; btn.textContent = "Sign In & Unlock All"; }
+        } catch (e) {
+          showErr("Could not reach sam_bettors login.");
+          if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
         }
-      };
+        signingIn = false;
+      }
 
-      setInterval(addDrawerAuthLink, 250);
+      function paint(box) {
+        var user = getUser();
+        if (user) {
+          box.innerHTML =
+            '<div style="color:#a1a1aa;font-size:12px;font-family:system-ui,sans-serif;">Signed in as <strong style="color:#fff;">' +
+            user.replace(/[<>&]/g, "") +
+            '</strong></div>' +
+            '<button type="button" id="drawerSamLogout" style="width:100%;padding:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#f87171;font-weight:700;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;border-radius:10px;cursor:pointer;">Sign Out</button>';
+          return;
+        }
+        box.innerHTML =
+          '<input id="drawerSamUser" type="text" placeholder="Username or Email" autocomplete="username" style="width:100%;padding:11px 14px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#fff;font-size:13px;outline:none;box-sizing:border-box;">' +
+          '<input id="drawerSamPass" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;padding:11px 14px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#fff;font-size:13px;outline:none;box-sizing:border-box;">' +
+          '<div id="drawerSamErr" style="display:none;color:#f87171;font-size:11px;line-height:1.4;"></div>' +
+          '<button type="button" id="drawerSamBtn" style="width:100%;padding:11px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;font-weight:700;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;border:none;border-radius:10px;cursor:pointer;">Sign In</button>';
+        var userEl = document.getElementById("drawerSamUser");
+        var pass = document.getElementById("drawerSamPass");
+        if (userEl) userEl.value = draftUser;
+        if (pass) pass.value = draftPass;
+      }
+
+      function mount() {
+        if (document.getElementById("drawer-sam-login")) return;
+        var nodes = document.querySelectorAll("aside div");
+        var account = null;
+        for (var i = 0; i < nodes.length; i++) {
+          if (nodes[i].childNodes.length === 1 && String(nodes[i].textContent || "").trim() === "ACCOUNT") {
+            account = nodes[i];
+            break;
+          }
+        }
+        if (!account) return;
+        var box = document.createElement("div");
+        box.id = "drawer-sam-login";
+        box.style.cssText = "padding:8px 10px 18px;display:flex;flex-direction:column;gap:8px;";
+        account.insertAdjacentElement("afterend", box);
+        paint(box);
+      }
+
+      document.addEventListener("input", function (e) {
+        if (e.target && e.target.id === "drawerSamUser") draftUser = e.target.value;
+        if (e.target && e.target.id === "drawerSamPass") draftPass = e.target.value;
+      }, true);
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target && (e.target.id === "drawerSamUser" || e.target.id === "drawerSamPass")) {
+          e.preventDefault();
+          e.stopPropagation();
+          signInNow(e.target);
+        }
+      }, true);
+
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t) return;
+        if (t.id === "drawerSamBtn") {
+          e.preventDefault();
+          e.stopPropagation();
+          signInNow(t);
+        }
+        if (t.id === "drawerSamLogout") {
+          e.preventDefault();
+          e.stopPropagation();
+          clearUser();
+          var box = document.getElementById("drawer-sam-login");
+          if (box) paint(box);
+        }
+      }, true);
+
+      var obs = new MutationObserver(mount);
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+      else mount();
     })();
   </script>
-
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"ac39aafd2d2d464e868ce7983d50f7d3","r":1}' crossorigin="anonymous"></script>
 </body>
 </html>
