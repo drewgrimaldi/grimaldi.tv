@@ -7,7 +7,7 @@ Replacement snapshot of everything live on Cloudflare (pulled 2026-09-16).
 
 | Repo dir | Worker | Serves | Source |
 |---|---|---|---|
-| workers/ai | `ai` | ai.grimaldi.tv, parlaykings.net, www.parlaykings.net, parlaykings.app, www.parlaykings.app | Full source (ParlayKings6). Live: c13de2ed |
+| workers/parlaykings | `ai` | ai.grimaldi.tv, parlaykings.net, www.parlaykings.net, parlaykings.app, www.parlaykings.app | Full source (ParlayKings6). Live: c13de2ed |
 | workers/ai1 | `ai1` | ai1.grimaldi.tv | Local source + exact deployed bundle |
 | workers/ai2 | `ai2` | ai2.grimaldi.tv | Exact deployed bundle only (no local source) |
 | workers/chat-grimaldi-tv | `chat-grimaldi-tv` | chat.grimaldi.tv | Exact deployed bundle only (no local source) |
