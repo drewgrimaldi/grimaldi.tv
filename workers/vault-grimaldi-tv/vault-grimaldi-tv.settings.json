@@ -1,0 +1,69 @@
+﻿{
+    "result":  {
+                   "placement":  {
+
+                                 },
+                   "compatibility_date":  "2026-08-29",
+                   "compatibility_flags":  [
+
+                                           ],
+                   "usage_model":  "standard",
+                   "tags":  [
+
+                            ],
+                   "tail_consumers":  [
+
+                                      ],
+                   "logpush":  false,
+                   "observability":  {
+                                         "enabled":  true,
+                                         "head_sampling_rate":  1,
+                                         "redact_query_string":  false,
+                                         "logs":  {
+                                                      "enabled":  true,
+                                                      "head_sampling_rate":  1,
+                                                      "persist":  true,
+                                                      "invocation_logs":  true
+                                                  },
+                                         "traces":  {
+                                                        "enabled":  false,
+                                                        "persist":  true,
+                                                        "head_sampling_rate":  1
+                                                    }
+                                     },
+                   "annotations":  {
+                                       "workers/triggered_by":  "version_upload"
+                                   },
+                   "bindings":  [
+                                    {
+                                        "name":  "ASSETS",
+                                        "type":  "assets"
+                                    },
+                                    {
+                                        "name":  "STREAM",
+                                        "type":  "stream"
+                                    },
+                                    {
+                                        "name":  "STREAM_CUSTOMER",
+                                        "text":  "customer-5ri6gyeyivgck997",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "VAULT",
+                                        "namespace_id":  "78c99e99dea5465793110fb734a93dfd",
+                                        "type":  "kv_namespace"
+                                    },
+                                    {
+                                        "name":  "VAULT_ADMIN_KEY",
+                                        "type":  "secret_text"
+                                    }
+                                ]
+               },
+    "success":  true,
+    "errors":  [
+
+               ],
+    "messages":  [
+
+                 ]
+}

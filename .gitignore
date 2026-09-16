@@ -1,37 +1,22 @@
-# Dependencies
-node_modules/
-.pnp
-.pnp.js
-
-# Testing
-coverage/
-
-# Production / Build
-dist/
-build/
-.wrangler/
+# Working folders live in this directory but ship via workers//sites/ copies.
+# Commit only the curated snapshot, never the live editing areas.
+*
+!workers/
+!workers/**
+!sites/
+!sites/**
+!README.md
+!SITES.md
+!.gitignore
+# Secrets are never committed (Cloudflare-side only).
+.env*
 .dev.vars
+*.pem
+*.key
 
-# Local Environment Variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Debug and Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-*.log
-
-# Zipped backups
-*.zip
-
-# OS Files
-.DS_Store
-Thumbs.db
-
-# Ensure key active worker file is tracked
-!/aigrimalditv1.5.8.js
+.tmp.driveupload/
+.tmp.drivedownload/
+_wrangler_out/
+_deploy_out/
+.testruns/
 

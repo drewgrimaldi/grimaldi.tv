@@ -1,0 +1,40 @@
+﻿{
+    "result":  {
+                   "placement":  {
+
+                                 },
+                   "compatibility_date":  "2026-09-10",
+                   "compatibility_flags":  [
+
+                                           ],
+                   "usage_model":  "standard",
+                   "tags":  [
+
+                            ],
+                   "tail_consumers":  [
+
+                                      ],
+                   "logpush":  false,
+                   "annotations":  {
+                                       "workers/triggered_by":  "version_upload"
+                                   },
+                   "bindings":  [
+                                    {
+                                        "name":  "ASSETS",
+                                        "type":  "assets"
+                                    },
+                                    {
+                                        "name":  "GRIMALDI_SHEET_CSV",
+                                        "text":  "",
+                                        "type":  "plain_text"
+                                    }
+                                ]
+               },
+    "success":  true,
+    "errors":  [
+
+               ],
+    "messages":  [
+
+                 ]
+}

@@ -1,0 +1,15 @@
+{
+  "short_name": "WNBA Grimaldi",
+  "name": "WNBA Grimaldi TV — News, Scoreboards & Grimaldi Bets Predictions",
+  "icons": [
+    {
+      "src": "grimaldi-logo-flag.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#07090e",
+  "theme_color": "#000000",
+  "display": "standalone"
+}

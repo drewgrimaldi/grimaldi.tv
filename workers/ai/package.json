@@ -1,0 +1,13 @@
+{
+	"name": "ai-pulled",
+	"version": "1.6.0",
+	"private": true,
+	"scripts": {
+		"dev": "wrangler dev",
+		"deploy": "wrangler deploy",
+		"test": "node tests/same-matchup.test.js && node tests/message-queue.test.js && node tests/bg-predict.test.js && node tests/bg-poll.test.js && node tests/confidence-sim-lock.test.js && node tests/band-calibration.test.js && node tests/tennis-fiftyfifty-cap.test.js && node tests/reasoning-history.test.js && node tests/bg-backstop.test.js && node tests/bg-resume.test.js && node tests/postmortem-upgrade.test.js && node tests/password-reset.test.js && node tests/saved-chat-actions.test.js"
+	},
+	"devDependencies": {
+		"wrangler": "^4.129.1"
+	}
+}

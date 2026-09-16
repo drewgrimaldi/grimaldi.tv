@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Grimaldi Studio — Host Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1B33;
+    --steel:#38465C;
+    --red:#B3121B;
+    --amber:#F2A93B;
+    --off:#F5F1E8;
+  }
+  html,body{
+    margin:0; padding:0; background:transparent;
+    width:1920px; height:1080px; overflow:hidden;
+    font-family:'Inter',sans-serif;
+  }
+  #stage{ position:relative; width:1920px; height:1080px; }
+
+  /* Lower third */
+  #lower-third{
+    position:absolute; left:64px; bottom:90px;
+    display:flex; align-items:stretch;
+    opacity:0; transform:translateY(24px);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  #lower-third.show{ opacity:1; transform:translateY(0); }
+
+  .stripe{
+    width:14px;
+    background:repeating-linear-gradient(
+      -45deg,
+      var(--amber) 0 10px,
+      var(--navy) 10px 20px
+    );
+    border-radius:4px 0 0 4px;
+  }
+  .card{
+    background:var(--navy);
+    border-radius:0 4px 4px 0;
+    padding:18px 36px 20px 28px;
+    box-shadow:0 8px 24px rgba(0,0,0,.35);
+    min-width:420px;
+  }
+  .name{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:44px;
+    letter-spacing:.5px;
+    color:var(--off);
+    line-height:1.05;
+    text-transform:uppercase;
+  }
+  .title{
+    margin-top:4px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:19px;
+    color:var(--amber);
+    letter-spacing:.5px;
+  }
+
+  /* Ticker */
+  #ticker{
+    position:absolute; left:0; right:0; bottom:0;
+    height:56px;
+    background:var(--red);
+    display:flex; align-items:center;
+    overflow:hidden;
+    opacity:0; transition:opacity .4s ease;
+  }
+  #ticker.show{ opacity:1; }
+  #ticker-track{
+    white-space:nowrap;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:500;
+    font-size:22px;
+    color:var(--off);
+    letter-spacing:.5px;
+    padding-left:100%;
+    animation:scroll 22s linear infinite;
+  }
+  @keyframes scroll{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(-100%); }
+  }
+  #ticker-flag{
+    position:absolute; left:0; top:0; bottom:0;
+    width:130px;
+    background:var(--navy);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:20px;
+    color:var(--amber);
+    letter-spacing:2px;
+    z-index:2;
+  }
+
+  /* Sponsor bug */
+  #sponsor{
+    position:absolute; top:56px; right:56px;
+    background:var(--navy);
+    border:2px solid var(--amber);
+    border-radius:6px;
+    padding:14px 26px;
+    font-family:'Oswald',sans-serif;
+    font-weight:500;
+    font-size:22px;
+    color:var(--off);
+    opacity:0; transform:translateY(-16px);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  #sponsor.show{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="lower-third">
+      <div class="stripe"></div>
+      <div class="card">
+        <div class="name" id="host-name">Drew Grimaldi</div>
+        <div class="title" id="host-title">THE DREW GRIMALDI PODCAST</div>
+      </div>
+    </div>
+
+    <div id="sponsor"></div>
+
+    <div id="ticker">
+      <div id="ticker-flag">ON AIR</div>
+      <div id="ticker-track" id="ticker-text"></div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://aothechsdfvjrxvrbrhm.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Ej-Ba1GUrVGy8b0THGXCnQ_OMiBzBQh";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const lowerThird = document.getElementById('lower-third');
+  const hostName = document.getElementById('host-name');
+  const hostTitle = document.getElementById('host-title');
+  const ticker = document.getElementById('ticker');
+  const tickerText = document.getElementById('ticker-text');
+  const sponsor = document.getElementById('sponsor');
+
+  function render(row){
+    if(!row) return;
+    hostName.textContent = row.host_name || '';
+    hostTitle.textContent = (row.host_title || '').toUpperCase();
+    lowerThird.classList.add('show');
+
+    if(row.ticker_active && row.ticker_text){
+      tickerText.textContent = row.ticker_text;
+      ticker.classList.add('show');
+    } else {
+      ticker.classList.remove('show');
+    }
+
+    if(row.sponsor_active && row.sponsor_text){
+      sponsor.textContent = row.sponsor_text;
+      sponsor.classList.add('show');
+    } else {
+      sponsor.classList.remove('show');
+    }
+  }
+
+  async function load(){
+    const { data } = await sb.from('overlay_state').select('*').limit(1).single();
+    render(data);
+  }
+  load();
+
+  sb.channel('overlay-host-sync')
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'overlay_state' }, payload => {
+      render(payload.new);
+    })
+    .subscribe();
+</script>
+</body>
+</html>

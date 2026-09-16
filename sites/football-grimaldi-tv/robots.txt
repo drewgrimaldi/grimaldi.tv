@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://football.grimaldi.tv/sitemap.xml

@@ -1,0 +1,39 @@
+﻿{
+    "result":  {
+                   "placement":  {
+
+                                 },
+                   "compatibility_date":  "2026-07-10",
+                   "compatibility_flags":  [
+                                               "nodejs_compat"
+                                           ],
+                   "usage_model":  "standard",
+                   "tags":  [
+
+                            ],
+                   "tail_consumers":  [
+
+                                      ],
+                   "logpush":  false,
+                   "annotations":  {
+                                       "workers/triggered_by":  "version_upload"
+                                   },
+                   "bindings":  [
+                                    {
+                                        "name":  "CF_ACCOUNT_ID",
+                                        "type":  "secret_text"
+                                    },
+                                    {
+                                        "name":  "CF_API_TOKEN",
+                                        "type":  "secret_text"
+                                    }
+                                ]
+               },
+    "success":  true,
+    "errors":  [
+
+               ],
+    "messages":  [
+
+                 ]
+}

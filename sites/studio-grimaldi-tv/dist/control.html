@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grimaldi Studio — Control Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1B33;
+    --navy-2:#122544;
+    --steel:#38465C;
+    --red:#B3121B;
+    --amber:#F2A93B;
+    --off:#F5F1E8;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--navy); color:var(--off);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  header{
+    padding:22px 32px;
+    border-bottom:1px solid var(--steel);
+    display:flex; align-items:center; gap:14px;
+  }
+  header .stripe{
+    width:10px; height:34px; border-radius:3px;
+    background:repeating-linear-gradient(-45deg, var(--amber) 0 8px, var(--navy-2) 8px 16px);
+  }
+  header h1{
+    font-family:'Oswald',sans-serif; font-weight:600; font-size:22px;
+    letter-spacing:.5px; margin:0; text-transform:uppercase;
+  }
+  header span{
+    font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--amber);
+    margin-left:auto;
+  }
+
+  main{ max-width:1040px; margin:0 auto; padding:36px 24px 80px; display:grid; gap:28px; }
+
+  .panel{
+    background:var(--navy-2);
+    border:1px solid var(--steel);
+    border-radius:8px;
+    padding:24px 26px;
+  }
+  .panel h2{
+    font-family:'Oswald',sans-serif; font-size:16px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.5px; margin:0 0 18px;
+    color:var(--amber);
+    display:flex; align-items:center; gap:10px;
+  }
+  .panel h2 .dot{ width:8px; height:8px; border-radius:50%; background:var(--red); }
+
+  .row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px; }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field.full{ grid-column:1/-1; }
+  label{ font-size:13px; color:#B9C2D0; font-family:'JetBrains Mono',monospace; }
+  input[type=text]{
+    background:var(--navy);
+    border:1px solid var(--steel);
+    border-radius:5px;
+    padding:11px 13px;
+    color:var(--off);
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+  }
+  input[type=text]:focus{ outline:2px solid var(--amber); border-color:var(--amber); }
+
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:6px;
+  }
+  .switch{
+    position:relative; width:46px; height:26px; flex-shrink:0;
+  }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{
+    position:absolute; inset:0; background:var(--steel); border-radius:20px;
+    cursor:pointer; transition:.2s;
+  }
+  .slider:before{
+    content:""; position:absolute; width:20px; height:20px; left:3px; top:3px;
+    background:var(--off); border-radius:50%; transition:.2s;
+  }
+  .switch input:checked + .slider{ background:var(--red); }
+  .switch input:checked + .slider:before{ transform:translateX(20px); }
+  .switch input:focus-visible + .slider{ outline:2px solid var(--amber); }
+
+  .scene-buttons{ display:flex; gap:12px; }
+  .scene-btn{
+    flex:1; padding:16px; border-radius:6px; border:2px solid var(--steel);
+    background:var(--navy); color:var(--off); font-family:'Oswald',sans-serif;
+    font-weight:600; letter-spacing:.5px; text-transform:uppercase; font-size:15px;
+    cursor:pointer; transition:.15s;
+  }
+  .scene-btn.active{ border-color:var(--amber); background:#1a2f52; color:var(--amber); }
+
+  .save-bar{
+    position:sticky; bottom:0; display:flex; align-items:center; gap:16px;
+    background:var(--navy-2); border:1px solid var(--steel); border-radius:8px;
+    padding:16px 20px;
+  }
+  button.save{
+    background:var(--red); color:var(--off); border:none; border-radius:6px;
+    padding:13px 28px; font-family:'Oswald',sans-serif; font-weight:600;
+    letter-spacing:.5px; text-transform:uppercase; font-size:15px; cursor:pointer;
+  }
+  button.save:hover{ background:#c81a24; }
+  #status{ font-family:'JetBrains Mono',monospace; font-size:13px; color:#9AA7B8; }
+
+  /* login */
+  #login{
+    max-width:360px; margin:120px auto; padding:32px; background:var(--navy-2);
+    border:1px solid var(--steel); border-radius:8px; text-align:center;
+  }
+  #login h2{ font-family:'Oswald',sans-serif; text-transform:uppercase; margin-top:0; }
+  #login input{ width:100%; margin-bottom:12px; }
+  #login button{
+    width:100%; background:var(--amber); color:var(--navy); border:none;
+    border-radius:6px; padding:12px; font-family:'Oswald',sans-serif; font-weight:700;
+    text-transform:uppercase; letter-spacing:.5px; cursor:pointer;
+  }
+  #login-error{ color:var(--red); font-size:13px; min-height:18px; margin-top:8px; }
+  #app{ display:none; }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h2>Studio Control</h2>
+  <input type="text" id="email" placeholder="Email" autocomplete="username" />
+  <input type="password" id="password" placeholder="Password" autocomplete="current-password" />
+  <button id="login-btn">Log In</button>
+  <div id="login-error"></div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="stripe"></div>
+    <h1>Grimaldi Studio Control</h1>
+    <span id="conn-status">● CONNECTING</span>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h2><span class="dot"></span>Live Scene</h2>
+      <div class="scene-buttons">
+        <button class="scene-btn" data-scene="host" id="scene-host-btn">Scene 1 — Host</button>
+        <button class="scene-btn" data-scene="guest" id="scene-guest-btn">Scene 2 — Guest / Screen</button>
+      </div>
+      <p style="color:#9AA7B8; font-size:13px; margin:14px 0 0;">This just tracks which scene you're on for reference — you still switch scenes inside OBS. Everything below updates both overlays live.</p>
+    </div>
+
+    <div class="panel">
+      <h2><span class="dot"></span>Host Lower Third</h2>
+      <div class="row">
+        <div class="field">
+          <label>Name</label>
+          <input type="text" id="host_name" />
+        </div>
+        <div class="field">
+          <label>Title / Show</label>
+          <input type="text" id="host_title" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="dot"></span>Guest Lower Third</h2>
+      <div class="row">
+        <div class="field">
+          <label>Guest Name (blank = hidden)</label>
+          <input type="text" id="guest_name" />
+        </div>
+        <div class="field">
+          <label>Guest Title</label>
+          <input type="text" id="guest_title" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="dot"></span>Ticker</h2>
+      <div class="field full">
+        <label>Ticker Text</label>
+        <input type="text" id="ticker_text" />
+      </div>
+      <div class="toggle-row">
+        <label>Show ticker on stream</label>
+        <label class="switch">
+          <input type="checkbox" id="ticker_active" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="dot"></span>Sponsor Bug</h2>
+      <div class="field full">
+        <label>Sponsor Text</label>
+        <input type="text" id="sponsor_text" />
+      </div>
+      <div class="toggle-row">
+        <label>Show sponsor bug on stream</label>
+        <label class="switch">
+          <input type="checkbox" id="sponsor_active" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="save-bar">
+      <button class="save" id="save-btn">Push Live</button>
+      <span id="status">No changes yet</span>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://aothechsdfvjrxvrbrhm.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_Ej-Ba1GUrVGy8b0THGXCnQ_OMiBzBQh";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const loginEl = document.getElementById('login');
+  const appEl = document.getElementById('app');
+  const loginError = document.getElementById('login-error');
+  let rowId = null;
+
+  const fields = ['host_name','host_title','guest_name','guest_title','ticker_text','sponsor_text'];
+  const toggles = ['ticker_active','sponsor_active'];
+
+  async function checkSession(){
+    const { data:{ session } } = await sb.auth.getSession();
+    if(session){
+      loginEl.style.display = 'none';
+      appEl.style.display = 'block';
+      initApp();
+    }
+  }
+
+  document.getElementById('login-btn').addEventListener('click', async () => {
+    loginError.textContent = '';
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if(error){ loginError.textContent = error.message; return; }
+    loginEl.style.display = 'none';
+    appEl.style.display = 'block';
+    initApp();
+  });
+
+  async function initApp(){
+    const { data, error } = await sb.from('overlay_state').select('*').limit(1).single();
+    if(error){ document.getElementById('conn-status').textContent = '● ERROR LOADING'; return; }
+    rowId = data.id;
+    fields.forEach(f => document.getElementById(f).value = data[f] || '');
+    toggles.forEach(t => document.getElementById(t).checked = !!data[t]);
+    setActiveScene(data.active_scene);
+    document.getElementById('conn-status').textContent = '● LIVE';
+
+    sb.channel('control-sync')
+      .on('postgres_changes', { event:'UPDATE', schema:'public', table:'overlay_state' }, payload => {
+        const d = payload.new;
+        fields.forEach(f => document.getElementById(f).value = d[f] || '');
+        toggles.forEach(t => document.getElementById(t).checked = !!d[t]);
+        setActiveScene(d.active_scene);
+      })
+      .subscribe();
+  }
+
+  function setActiveScene(scene){
+    document.getElementById('scene-host-btn').classList.toggle('active', scene === 'host');
+    document.getElementById('scene-guest-btn').classList.toggle('active', scene === 'guest');
+  }
+
+  document.querySelectorAll('.scene-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      setActiveScene(btn.dataset.scene);
+      await pushUpdate({ active_scene: btn.dataset.scene });
+    });
+  });
+
+  document.getElementById('save-btn').addEventListener('click', async () => {
+    const payload = {};
+    fields.forEach(f => payload[f] = document.getElementById(f).value);
+    toggles.forEach(t => payload[t] = document.getElementById(t).checked);
+    await pushUpdate(payload);
+  });
+
+  async function pushUpdate(payload){
+    document.getElementById('status').textContent = 'Saving…';
+    const { error } = await sb.from('overlay_state').update(payload).eq('id', rowId);
+    document.getElementById('status').textContent = error ? ('Error: ' + error.message) : ('Pushed at ' + new Date().toLocaleTimeString());
+  }
+
+  checkSession();
+</script>
+</body>
+</html>

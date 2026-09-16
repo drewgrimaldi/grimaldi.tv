@@ -1,0 +1,82 @@
+﻿{
+    "result":  {
+                   "placement":  {
+
+                                 },
+                   "compatibility_date":  "2026-08-04",
+                   "compatibility_flags":  [
+                                               "nodejs_compat"
+                                           ],
+                   "usage_model":  "standard",
+                   "tags":  [
+
+                            ],
+                   "tail_consumers":  [
+
+                                      ],
+                   "logpush":  false,
+                   "observability":  {
+                                         "enabled":  true,
+                                         "head_sampling_rate":  1,
+                                         "redact_query_string":  false,
+                                         "logs":  {
+                                                      "enabled":  true,
+                                                      "head_sampling_rate":  1,
+                                                      "persist":  true,
+                                                      "invocation_logs":  true
+                                                  },
+                                         "traces":  {
+                                                        "enabled":  false,
+                                                        "persist":  true,
+                                                        "head_sampling_rate":  1
+                                                    }
+                                     },
+                   "annotations":  {
+                                       "workers/triggered_by":  "version_upload"
+                                   },
+                   "bindings":  [
+                                    {
+                                        "name":  "AIRTABLE_BASE_ID",
+                                        "text":  "appnbWauDhdcM7mS9",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "AIRTABLE_BASE_TABLE_EPISODES",
+                                        "text":  "Episodes",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "AIRTABLE_BASE_TABLE_GUESTS",
+                                        "text":  "Guests",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "CLOUDFLARE_ACCOUNT_ID",
+                                        "text":  "2c63cf041ed339e91ac730f313a1dc26",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "class_name":  "DrewMCP",
+                                        "name":  "DrewMCP",
+                                        "namespace_id":  "39cd1857645e47109ab7fbe5c3828cda",
+                                        "type":  "durable_object_namespace"
+                                    },
+                                    {
+                                        "name":  "MCP_AUTH_KEY",
+                                        "type":  "secret_text"
+                                    },
+                                    {
+                                        "name":  "SUPABASE_URL",
+                                        "text":  "https://qfldfzjqufynrpnjsgex.supabase.co",
+                                        "type":  "plain_text"
+                                    }
+                                ]
+               },
+    "success":  true,
+    "errors":  [
+
+               ],
+    "messages":  [
+
+                 ]
+}

@@ -1,0 +1,65 @@
+﻿{
+    "result":  {
+                   "placement":  {
+
+                                 },
+                   "compatibility_date":  "2026-07-11",
+                   "compatibility_flags":  [
+
+                                           ],
+                   "usage_model":  "standard",
+                   "tags":  [
+
+                            ],
+                   "tail_consumers":  [
+
+                                      ],
+                   "logpush":  false,
+                   "observability":  {
+                                         "enabled":  true,
+                                         "head_sampling_rate":  1,
+                                         "redact_query_string":  false,
+                                         "logs":  {
+                                                      "enabled":  true,
+                                                      "head_sampling_rate":  1,
+                                                      "persist":  true,
+                                                      "invocation_logs":  true
+                                                  },
+                                         "traces":  {
+                                                        "enabled":  false,
+                                                        "persist":  true,
+                                                        "head_sampling_rate":  1
+                                                    }
+                                     },
+                   "annotations":  {
+                                       "workers/triggered_by":  "upload"
+                                   },
+                   "bindings":  [
+                                    {
+                                        "name":  "AIRTABLE_API_KEY",
+                                        "type":  "secret_text"
+                                    },
+                                    {
+                                        "name":  "AIRTABLE_STATS_URL",
+                                        "text":  "https://airtable.com/appnbWauDhdcM7mS9/pbdsWjmiOEA55XPnr",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "DEEPSEEK_API_KEY",
+                                        "type":  "secret_text"
+                                    },
+                                    {
+                                        "name":  "FOOTBALL_DATA_ORG_API_KEY",
+                                        "text":  "e75805739b9f402f91f257407c2fb636",
+                                        "type":  "plain_text"
+                                    }
+                                ]
+               },
+    "success":  true,
+    "errors":  [
+
+               ],
+    "messages":  [
+
+                 ]
+}

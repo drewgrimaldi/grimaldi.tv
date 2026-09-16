@@ -1,0 +1,58 @@
+﻿{
+    "result":  {
+                   "placement":  {
+
+                                 },
+                   "compatibility_date":  "2026-07-10",
+                   "compatibility_flags":  [
+                                               "nodejs_compat"
+                                           ],
+                   "usage_model":  "standard",
+                   "tags":  [
+
+                            ],
+                   "tail_consumers":  [
+
+                                      ],
+                   "logpush":  false,
+                   "annotations":  {
+                                       "workers/triggered_by":  "version_upload"
+                                   },
+                   "bindings":  [
+                                    {
+                                        "name":  "AIRTABLE_API_KEY",
+                                        "type":  "secret_text"
+                                    },
+                                    {
+                                        "name":  "AIRTABLE_BASE_ID",
+                                        "text":  "appnbWauDhdcM7mS9",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "AIRTABLE_BETS_TABLE_ID",
+                                        "text":  "tbl9X3RoO9uY4jOhL",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "AIRTABLE_STATS_URL",
+                                        "text":  "https://airtable.com/appnbWauDhdcM7mS9/pbdsWjmiOEA55XPnr",
+                                        "type":  "plain_text"
+                                    },
+                                    {
+                                        "name":  "DEEPSEEK_API_KEY",
+                                        "type":  "secret_text"
+                                    },
+                                    {
+                                        "name":  "GEMINI_API_KEY",
+                                        "type":  "secret_text"
+                                    }
+                                ]
+               },
+    "success":  true,
+    "errors":  [
+
+               ],
+    "messages":  [
+
+                 ]
+}
