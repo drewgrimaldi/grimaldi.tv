@@ -1,0 +1,13 @@
+{
+  "name": "mlb-grimaldi-tv",
+  "version": "1.0.0",
+  "description": "MLB Grimaldi TV — RSS News Feeds & AI Grimaldi Bets Predictions",
+  "main": "serve.js",
+  "scripts": {
+    "start": "node serve.js",
+    "dev": "node serve.js"
+  },
+  "keywords": ["mlb", "grimaldi-tv", "baseball", "rss", "airtable", "sports-bets"],
+  "author": "Grimaldi TV Network",
+  "license": "MIT"
+}

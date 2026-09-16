@@ -1,0 +1,16 @@
+{
+  "name": "football.grimaldi.tv",
+  "short_name": "Football TV",
+  "description": "Football News, Scoreboards & AI Grimaldi Bet Predictions",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06080d",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "grimaldi-logo-flag.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- CacheBuster: 20260901-bluecards -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ufc.grimaldi.tv | Ultimate Fight News, Schedules & Player vs Player Simulator</title>
+  <link rel="stylesheet" href="styles.css?v=20260901-navblue">
+  <style>
+    /* Unified Navigation Header & Menu Drawer */
+    #grimaldi-unified-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background-color: #000000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      z-index: 100000;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+    }
+    #grimaldi-nav-logo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    #grimaldi-nav-logo img {
+      height: 46px;
+      width: auto;
+      max-width: min(280px, 58vw);
+      object-fit: contain;
+      display: block;
+    }
+    #static-promo-banner {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      z-index: 99999;
+      background: #dc2626;
+      color: white;
+      text-align: center;
+      padding: 8px 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    /* Slide-out Menu Drawer */
+    #grimaldiMenuDrawer {
+      position: fixed;
+      top: 0;
+      left: -300px;
+      width: 280px;
+      height: 100%;
+      background-color: #000000;
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
+      z-index: 1000011;
+      transition: left 0.3s ease;
+      box-shadow: 10px 0 30px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+    }
+    #grimaldiMenuBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000010;
+      display: none;
+    }
+    .grit-nav-link, a.grit-nav-link {
+      font-family: 'Oswald', 'Anton', Impact, sans-serif !important;
+      font-weight: 700 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.08em !important;
+      font-size: 13px !important;
+      color: #60a5fa !important;
+      text-decoration: none !important;
+      padding: 6px 16px !important;
+      display: block !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .grit-nav-link:hover {
+      color: #93c5fd !important;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    main.main-content {
+      margin-top: 105px !important;
+    }
+    /* Force Extra Bold Buttons */
+    .nav-btn, button, a.btn, a[href*="stripe"], a[href*="ai.grimaldi.tv"] {
+      font-weight: 900 !important;
+      letter-spacing: 0.04em !important;
+    }
+  
+    /* Completely Remove Red Borders on Episodes, Cards, and Photos */
+    .event-card, .news-card, .fighter-card, img, iframe, article {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.85) !important;
+    }
+
+</style>
+</head>
+<body>
+
+  <!-- UNIFIED TOP NAVIGATION HEADER -->
+  <header id="grimaldi-unified-nav">
+    <button onclick="window.toggleGrimaldiMenu(true)" type="button" aria-label="Open Navigation Menu" style="background:none; border:none; color:white; cursor:pointer; padding:8px; display:flex; align-items:center; gap:6px; z-index:10;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+      </svg>
+    </button>
+
+    <a href="https://grimaldi.tv/" id="grimaldi-nav-logo">
+      <img src="https://grimaldi.tv/grimaldi-logo-flag.jpg" alt="GRIMALDI.TV">
+    </a>
+  </header>
+
+  <!-- RED PROMO BANNER -->
+  <a href="https://mypillow.com/GRIM" target="_blank" rel="noopener noreferrer" id="static-promo-banner">
+    USE PROMO CODE: <strong>GRIM</strong> at <span style="text-decoration:underline;">MyPillow.com</span>
+  </a>
+
+  <!-- SLIDE-OUT MENU DRAWER -->
+  <div id="grimaldiMenuBackdrop" onclick="window.toggleGrimaldiMenu(false)"></div>
+  <aside id="grimaldiMenuDrawer">
+    <div style="height:44px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.1);">
+      <span style="font-family: 'Oswald', 'Anton', Impact, sans-serif; font-weight:800; color:white; font-size:14px; letter-spacing:0.08em; text-transform:uppercase;">MENU/span>
+      <button onclick="window.toggleGrimaldiMenu(false)" style="background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer; line-height:1;">✕</button>
+    </div>
+    
+    <nav style="flex:1; overflow-y:auto; padding:2px 0;">
+      <div style="font-family: system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 800; color: #71717a; letter-spacing: 0.1em; padding: 8px 16px 2px 16px; text-transform: uppercase;">THE DREW GRIMALDI PODCAST</div>
+      <a href="https://grimaldi.tv/" class="grit-nav-link">HOME</a>
+      <a href="https://live.grimaldi.tv/" class="grit-nav-link">⭐ LIVE BROADCAST</a>
+      <a href="https://grimaldi.tv/Episodes" class="grit-nav-link">EPISODES</a>
+      <a href="https://grimaldi.tv/FunnyPhotos" class="grit-nav-link">PHOTO GALLERY</a>
+      <a href="https://grimaldi.tv/Blog" class="grit-nav-link">BLOG</a>
+      <a href="https://grimaldi.tv/Store" class="grit-nav-link">PODCAST MERCHANDISE</a>
+      <a href="https://vault.grimaldi.tv/" class="grit-nav-link">CLIP VAULT</a>
+      <a href="https://grimaldi.tv/PressEvents" class="grit-nav-link">PRESS &amp; UPCOMING GUESTS</a>
+
+      <div style="font-family: system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 800; color: #71717a; letter-spacing: 0.1em; padding: 8px 16px 2px 16px; text-transform: uppercase;">SPORTS</div>
+      <a href="https://ai.grimaldi.tv/" target="_blank" rel="noopener noreferrer" class="grit-nav-link">⭐ LAUNCH SPORTS ANALYZER</a>
+      <a href="https://football.grimaldi.tv/" class="grit-nav-link">FOOTBALL (NCAAF/NFL)</a>
+      <a href="https://mlb.grimaldi.tv/" class="grit-nav-link">BASEBALL (MLB)</a>
+      <a href="https://basketball.grimaldi.tv/" class="grit-nav-link">Basketball</a>
+      <a href="https://ufc.grimaldi.tv/" class="grit-nav-link" style="color:#60a5fa !important; font-weight:900 !important; background:rgba(96,165,250,0.12); border-left:3px solid #60a5fa;">UFC / MMA</a>
+      <a href="https://wnba.grimaldi.tv/" class="grit-nav-link">WNBA</a>
+      <a href="https://tennis.grimaldi.tv/" class="grit-nav-link">TENNIS (ATP/WTA)</a>
+      <a href="https://trivia.grimaldi.tv/" class="grit-nav-link">TRIVIA</a>
+
+      <div style="font-family: system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 800; color: #71717a; letter-spacing: 0.1em; padding: 8px 16px 2px 16px; text-transform: uppercase;">ACCOUNT</div>
+      <div id="drawerAuthContainer" style="padding: 10px 20px;">
+        <button class="grit-nav-link" style="width: 100%; text-align: center; border: none; background: none; color: #60a5fa !important; cursor: pointer;" onclick="window.showSubscriberLogin ? window.showSubscriberLogin() : window.openGrimaldiAuthModal()">SIGN IN</button>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- UFC.GRIMALDI.TV VIP PAYWALL GATE & LOGIN MODAL -->
+  <div id="patriotGate" style="position:fixed; inset:0; z-index:99999; background:rgba(5,5,5,0.92); backdrop-filter:blur(12px); display:none; align-items:center; justify-content:center; padding:20px; text-align:center;">
+    <div id="paywallLoginView" style="max-width:440px; width:100%; background:#121212; border:1px solid rgba(220,38,38,0.5); border-radius:24px; padding:32px 24px; color:white; box-shadow:0 10px 40px rgba(220,38,38,0.3); font-family:sans-serif; position:relative;">
+      <button onclick="document.getElementById('patriotGate').style.display='none'" style="position:absolute; top:16px; right:16px; background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer; line-height:1;">✕</button>
+      <div style="width:48px; height:48px; border-radius:50%; background:rgba(220,38,38,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 12px auto; font-size:24px;">🔑</div>
+      <h3 style="font-size:20px; font-weight:800; margin:0 0 6px 0; text-transform:uppercase;">Subscriber Sign-In</h3>
+      <p style="color:#a1a1aa; font-size:13px; margin:0 0 20px 0;">Sign in with your registered <strong>Username or Email</strong> and <strong>Password</strong> connected to your SAM Bettors account.</p>
+
+      <form onsubmit="verifySubscriberLogin(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="text" id="subscriberInput" placeholder="Enter your email or username" required style="width:100%; padding:12px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none;" />
+        <input type="password" id="subscriberPasswordInput" placeholder="Enter your password" required style="width:100%; padding:12px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none;" />
+        <div id="loginError" style="display:none; color:#ef4444; font-size:12px; text-align:left; line-height:1.4;"></div>
+
+        <button type="submit" id="verifyBtn" style="width:100%; padding:12px; background:#dc2626; color:white; font-weight:900; font-size:14px; border:none; border-radius:30px; cursor:pointer; text-transform:uppercase;">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Secondary Tabs Navbar -->
+  <div style="background:#0a0a0a; border-bottom:1px solid rgba(255,255,255,0.08); padding:10px 16px; margin-top:100px;">
+    <div style="max-width:1200px; margin:0 auto; display:flex; gap:10px; overflow-x:auto;">
+      <button class="nav-btn active" data-tab="events" style="font-weight:900 !important;">Upcoming Fights</button>
+      <button class="nav-btn" data-tab="picks" style="font-weight:900 !important; background: linear-gradient(135deg, #dc2626, #991b1b); color: white; border-radius: 20px; padding: 6px 14px;">Grimaldi Bets</button>
+      <button class="nav-btn" data-tab="news" style="font-weight:900 !important;">Latest Stories</button>
+      <button class="nav-btn" data-tab="champions" style="font-weight:900 !important;">Champions</button>
+      <a href="https://ai.grimaldi.tv/" target="_blank" rel="noopener noreferrer" class="nav-btn" style="background: linear-gradient(135deg, #eab308, #facc15); color: #000000; font-weight: 900 !important; border-radius: 20px; padding: 6px 14px; text-decoration: none;">AI Model</a>
+      <a href="https://grimaldi.tv/" class="nav-btn" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border-glass); font-weight: 900 !important; color: var(--gold-accent);">GRIMALDI.TV</a>
+    </div>
+  </div>
+
+  <!-- Main Application Area -->
+  <main class="main-content" style="margin-top:20px !important;">
+    <section id="tab-events" class="tab-pane active">
+      <div class="section-header">
+        <h2 class="section-title">UPCOMING UFC FIGHT CARDS</h2>
+      </div>
+      <div id="upcomingEventsList" class="events-list"></div>
+    </section>
+
+    <!-- GRIMALDI'S UFC PICKS SECTION -->
+    <section id="tab-picks" class="tab-pane" style="padding-top:10px;">
+      <div class="section-header" style="margin-bottom:20px;">
+        <h2 class="section-title" style="margin:0; font-size:24px; font-weight:900; letter-spacing:0.04em; color:#ffffff;">🎯 GRIMALDI BETS</h2>
+      </div>
+
+      <!-- Picks Grid Container -->
+      <div id="grimaldiPicksContainer" class="picks-grid">
+        <div style="color:#a1a1aa; padding:40px; text-align:center; grid-column:1/-1; background:#121212; border:1px solid rgba(255,255,255,0.08); border-radius:16px;">
+          ⏳ Loading Grimaldi Bets from Airtable...
+        </div>
+      </div>
+    </section>
+
+    <!-- LATEST STORIES SECTION -->
+    <section id="tab-news" class="tab-pane" style="padding-top:10px;">
+      <div class="section-header" style="display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin-bottom:24px;">
+        <h2 class="section-title" style="margin:0; font-size:24px; font-weight:900; letter-spacing:0.04em; color:#ffffff;">📰 LATEST UFC STORIES & INTELLIGENCE</h2>
+        <p style="color:#a1a1aa; font-size:14px; margin:0;">Breaking news, fight analysis, and insider breakdowns across all UFC divisions.</p>
+      </div>
+      
+      <!-- Category Filter Chips -->
+      <div style="display:flex; gap:10px; overflow-x:auto; margin-bottom:24px; padding-bottom:8px;">
+        <button class="filter-chip active" data-category="all" style="padding:6px 16px; border-radius:20px; font-weight:800; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.1); color:white; cursor:pointer;">All Categories</button>
+        <button class="filter-chip" data-category="Title Fights" style="padding:6px 16px; border-radius:20px; font-weight:800; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.05); color:#a1a1aa; cursor:pointer;">🏆 Title Fights</button>
+        <button class="filter-chip" data-category="Analysis" style="padding:6px 16px; border-radius:20px; font-weight:800; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.05); color:#a1a1aa; cursor:pointer;">📊 Fight Analysis</button>
+        <button class="filter-chip" data-category="Fighter Profile" style="padding:6px 16px; border-radius:20px; font-weight:800; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.05); color:#a1a1aa; cursor:pointer;">👤 Profiles</button>
+      </div>
+
+      <div id="newsStoriesGrid" class="stories-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px;"></div>
+    </section>
+
+    <!-- UFC CHAMPIONS SECTION -->
+    <section id="tab-champions" class="tab-pane" style="padding-top:10px;">
+      <div class="section-header" style="display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin-bottom:24px;">
+        <h2 class="section-title" style="margin:0; font-size:24px; font-weight:900; letter-spacing:0.04em; color:#ffffff;">🏆 CURRENT UFC CHAMPIONS</h2>
+        <p style="color:#a1a1aa; font-size:14px; margin:0;">Reigning belt holders and title division leaders across the Ultimate Fighting Championship.</p>
+      </div>
+
+      <div id="championsGrid" class="champions-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px;"></div>
+    </section>
+  </main>
+
+  <!-- STORY MODAL -->
+  <div id="storyModal" class="modal-backdrop" style="position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:999999; display:none; align-items:center; justify-content:center; padding:20px;">
+    <div style="max-width:700px; width:100%; max-height:85vh; overflow-y:auto; background:#121212; border:1px solid rgba(255,255,255,0.15); border-radius:24px; padding:32px; color:white; position:relative; box-shadow:0 12px 40px rgba(0,0,0,0.9);">
+      <button id="modalCloseBtn" onclick="document.getElementById('storyModal').style.display='none'" style="position:absolute; top:20px; right:20px; background:rgba(255,255,255,0.1); border:none; color:white; font-size:24px; border-radius:50%; width:36px; height:36px; cursor:pointer;">&times;</button>
+      <div id="modalStoryBody"></div>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <p><strong>UFC.GRIMALDI.TV</strong> — Part of the Grimaldi TV Network. Unofficial UFC & MMA Fan Intelligence App.</p>
+  </footer>
+
+  <script src="js/data.js?v=1.7.6"></script>
+  <script src="js/app.js?v=20260901-sports-vip"></script>
+
+  <!-- GRIMALDI.TV NETWORK AUTHENTICATION NAVBAR BUTTON & MODAL -->
+  
+
+
+
+  
+
+
+  
+
+
+  <!-- SEAMLESS CROSS-SUBDOMAIN (.GRIMALDI.TV) AUTH SYNC -->
+  <div id="grimaldiAuthModal" style="position:fixed; inset:0; z-index:1000000; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:20px; font-family:system-ui, -apple-system, sans-serif;">
+    <div style="max-width:420px; width:100%; background:#121212; border:1px solid rgba(59,130,246,0.4); border-radius:24px; padding:28px 24px; color:white; box-shadow:0 12px 40px rgba(0,0,0,0.9); text-align:center; position:relative;">
+      <button onclick="window.closeGrimaldiAuthModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer; line-height:1;">&times;</button>
+      
+      <div style="width:56px; height:56px; border-radius:50%; background:rgba(59,130,246,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; font-size:28px;">🔑</div>
+      <h3 style="font-size:22px; font-weight:900; letter-spacing:0.04em; text-transform:uppercase; margin:0 0 6px 0; color:#ffffff;">SUBSCRIBER SIGN-IN</h3>
+      <p style="color:#a1a1aa; font-size:13px; line-height:1.5; margin:0 0 20px 0;">Sign in with your registered <strong>Username</strong> or <strong>Email</strong> to unlock all Blog posts, Photo Galleries, and VIP Analysis across all Grimaldi TV sites.</p>
+
+      <form onsubmit="window.handleGrimaldiSignIn(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="text" id="grimaldiAuthInput" placeholder="Username or Email" required style="width:100%; padding:14px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none; box-sizing:border-box;" />
+        <input type="password" id="grimaldiAuthPassword" placeholder="Password" required style="width:100%; padding:14px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none; box-sizing:border-box;" />
+        <div id="grimaldiAuthError" style="display:none; color:#ef4444; font-size:12px; text-align:left; line-height:1.4;"></div>
+
+        <button type="submit" id="grimaldiAuthSubmitBtn" style="width:100%; padding:14px; background:linear-gradient(135deg, #2563eb, #3b82f6); color:white; font-weight:900; font-size:14px; border:none; border-radius:30px; cursor:pointer; text-transform:uppercase; letter-spacing:0.04em; box-shadow:0 6px 20px rgba(37,99,235,0.4);">
+          Sign In & Unlock All
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const DOMAIN_COOKIE = "grimaldi_sub";
+
+      // Read root domain cookie
+      function getRootCookie() {
+        const nameEQ = DOMAIN_COOKIE + "=";
+        const ca = document.cookie.split(';');
+        for (let i = 0; i < ca.length; i++) {
+          let c = ca[i].trim();
+          if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length, c.length));
+        }
+        return null;
+      }
+
+      // Set root domain cookie (.grimaldi.tv)
+      function setRootCookie(usernameOrEmail) {
+        if (!usernameOrEmail) return;
+        const expires = "Max-Age=31536000; "; // 1 year
+        const domainStr = window.location.hostname.includes('grimaldi.tv') ? "Domain=.grimaldi.tv; " : "";
+        document.cookie = DOMAIN_COOKIE + "=" + encodeURIComponent(usernameOrEmail) + "; " + expires + domainStr + "Path=/; SameSite=Lax";
+      }
+
+      // Clear root domain cookie
+      function clearRootCookie() {
+        const domainStr = window.location.hostname.includes('grimaldi.tv') ? "Domain=.grimaldi.tv; " : "";
+        document.cookie = DOMAIN_COOKIE + "=; Max-Age=0; " + domainStr + "Path=/;";
+      }
+
+      // Sync all localStorage keys
+      function syncAllAuthKeys(usernameOrEmail) {
+        if (!usernameOrEmail) return;
+        localStorage.setItem('dgp_subscriber_email', usernameOrEmail);
+        localStorage.setItem('samPremiumAccess', 'true');
+        localStorage.setItem('grimaldi_subscriber', usernameOrEmail);
+        localStorage.setItem('patriot_subscriber', 'true');
+        setRootCookie(usernameOrEmail);
+      }
+
+      function clearAllAuthKeys() {
+        localStorage.removeItem('dgp_subscriber_email');
+        localStorage.removeItem('samPremiumAccess');
+        localStorage.removeItem('grimaldi_subscriber');
+        localStorage.removeItem('patriot_subscriber');
+        clearRootCookie();
+      }
+
+      // 1. Check URL parameters for cross-domain auth
+      const urlParams = new URLSearchParams(window.location.search);
+      const authParam = urlParams.get('subscriber') || urlParams.get('auth');
+      if (authParam) {
+        syncAllAuthKeys(authParam);
+        const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: cleanUrl}, '', cleanUrl);
+      }
+
+      // 2. Check root domain cookie
+      const cookieUser = getRootCookie();
+      if (cookieUser) {
+        syncAllAuthKeys(cookieUser);
+      }
+
+      // Get current active user
+      function getActiveUser() {
+        return localStorage.getItem('dgp_subscriber_email') || 
+               localStorage.getItem('grimaldi_subscriber') || 
+               getRootCookie();
+      }
+
+      // 3. Dynamic URL Link Sync (appends ?auth=user to all cross-subdomain links)
+      function updateCrossDomainLinks() {
+        const user = getActiveUser();
+        if (!user) return;
+
+        const links = document.querySelectorAll('a[href*="grimaldi.tv"]');
+        links.forEach(link => {
+          try {
+            const linkUrl = new URL(link.href);
+            if (!linkUrl.searchParams.has('auth')) {
+              linkUrl.searchParams.set('auth', user);
+              link.href = linkUrl.toString();
+            }
+          } catch(e){}
+        });
+      }
+
+      function addDrawerAuthLink() {
+        const navDiv = document.querySelector('aside .px-5.py-6.flex.flex-col') || 
+                       document.querySelector('aside div.flex.flex-col') ||
+                       document.querySelector('aside nav');
+
+        const currentUser = getActiveUser();
+        updateCrossDomainLinks();
+
+        if (navDiv && !document.getElementById('grimaldi-menu-auth-link')) {
+          const a = document.createElement('a');
+          a.id = 'grimaldi-menu-auth-link';
+          a.className = 'relative px-4 py-3 grit-nav-link border-t border-white/10 mt-2';
+          a.style.cssText = 'color: #60a5fa !important; font-weight: 700 !important; cursor: pointer; text-decoration: none; display: block; font-family: Oswald, Anton, Impact, sans-serif !important; text-transform: uppercase; font-size: 16px; letter-spacing: 0.08em;';
+          
+          if (currentUser) {
+            a.innerHTML = 'SIGN OUT (' + currentUser.split('@')[0] + ')';
+            a.style.setProperty('color', '#ef4444', 'important');
+            a.onclick = function(e) {
+              e.preventDefault();
+              clearAllAuthKeys();
+              window.location.reload();
+            };
+          } else {
+            a.innerHTML = 'SIGN IN / SIGN OUT';
+            a.onclick = function(e) {
+              e.preventDefault();
+              window.openGrimaldiAuthModal();
+            };
+          }
+          navDiv.appendChild(a);
+        } else if (document.getElementById('grimaldi-menu-auth-link')) {
+          const a = document.getElementById('grimaldi-menu-auth-link');
+          if (currentUser && !a.innerHTML.includes('SIGN OUT')) {
+            a.innerHTML = 'SIGN OUT (' + currentUser.split('@')[0] + ')';
+            a.style.setProperty('color', '#ef4444', 'important');
+            a.onclick = function(e) {
+              e.preventDefault();
+              clearAllAuthKeys();
+              window.location.reload();
+            };
+          } else if (!currentUser && !a.innerHTML.includes('SIGN IN')) {
+            a.innerHTML = 'SIGN IN / SIGN OUT';
+            a.style.setProperty('color', '#3b82f6', 'important');
+            a.onclick = function(e) {
+              e.preventDefault();
+              window.openGrimaldiAuthModal();
+            };
+          }
+        }
+      }
+
+      window.openGrimaldiAuthModal = function() {
+        const modal = document.getElementById('grimaldiAuthModal');
+        if (modal) modal.style.display = 'flex';
+      };
+
+      window.closeGrimaldiAuthModal = function() {
+        const modal = document.getElementById('grimaldiAuthModal');
+        if (modal) modal.style.display = 'none';
+      };
+
+      window.handleGrimaldiSignIn = async function(e) {
+        e.preventDefault();
+        const input = document.getElementById('grimaldiAuthInput');
+        const passInput = document.getElementById('grimaldiAuthPassword');
+        const err = document.getElementById('grimaldiAuthError');
+        const btn = document.getElementById('grimaldiAuthSubmitBtn');
+
+        const val = (input ? input.value : "").trim();
+        const pass = (passInput ? passInput.value : "").toString();
+        if (!val || !pass) return;
+
+        if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
+        if (err) err.style.display = 'none';
+
+        try {
+          const res = await fetch("https://ai.grimaldi.tv/api/verify-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: val, password: pass })
+          });
+
+          const data = await res.json();
+
+          if (data && data.ok) {
+            const matchedName = data.username || val;
+            syncAllAuthKeys(matchedName);
+            window.closeGrimaldiAuthModal();
+            window.location.reload();
+          } else {
+            if (err) {
+              err.textContent = "❌ " + (data.error || "Incorrect username/email or password.");
+              err.style.display = 'block';
+            }
+            if (btn) { btn.disabled = false; btn.textContent = "Sign In & Unlock All"; }
+          }
+        } catch (errEv) {
+          if (err) {
+            err.textContent = "❌ Authentication network error. Please try again.";
+            err.style.display = 'block';
+          }
+          if (btn) { btn.disabled = false; btn.textContent = "Sign In & Unlock All"; }
+        }
+      };
+
+      setInterval(addDrawerAuthLink, 250);
+    })();
+  </script>
+
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Democrat News</title>
+  <meta name="description" content="Democrat News - Real-time RSS feeds featuring Detroit Free Press, Mother Jones, The Atlantic, Politico, NPR, AP, BBC, MS Now/MSNBC, MSU Spartans, Detroit Sports, and Detroit Area News.">
+  
+  <!-- OpenGraph / iPhone iMessage & Social Sharing Meta Tags -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dennis.grimaldi.tv/">
+  <meta property="og:title" content="Democrat News">
+  <meta property="og:description" content="Real-time RSS feeds featuring Detroit Free Press, Mother Jones, The Atlantic, Politico, NPR, AP, BBC, MSNBC, MSU Spartans, Detroit Sports & Local News.">
+  <meta property="og:image" content="https://dennis.grimaldi.tv/images/og-share.png?v=11">
+  <meta property="og:image:secure_url" content="https://dennis.grimaldi.tv/images/og-share.png?v=11">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Democrat News Logo Emblem">
+
+  <!-- Twitter / Apple Messages Large Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://dennis.grimaldi.tv/">
+  <meta name="twitter:title" content="Democrat News">
+  <meta name="twitter:description" content="Real-time RSS feeds featuring Detroit Free Press, Mother Jones, The Atlantic, Politico, NPR, AP, BBC, MSNBC, MSU Spartans, Detroit Sports & Local News.">
+  <meta name="twitter:image" content="https://dennis.grimaldi.tv/images/og-share.png?v=11">
+
+  <!-- Favorites, Bookmark, PWA & Favicon Links -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=11">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=11">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png?v=11">
+  <link rel="shortcut icon" href="/favicon.ico?v=11">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=11">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Democrat News">
+  <meta name="application-name" content="Democrat News">
+  <meta name="msapplication-TileColor" content="#060a14">
+  <meta name="msapplication-TileImage" content="/apple-touch-icon.png?v=11">
+  
+  <link rel="stylesheet" href="styles.css?v=15">
+</head>
+<body>
+
+  <!-- Top Utility Bar -->
+  <div class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="top-meta-left">
+        <span class="live-badge"><span class="live-dot"></span> LIVE STREAM</span>
+        <span class="date-hide-mobile">• <span id="current-date">July 31, 2026</span></span>
+      </div>
+      <div class="top-meta-right">
+        <div class="font-controls-inline" title="Adjust story reading text size">
+          <span class="font-label">Text:</span>
+          <button class="font-btn" onclick="changeFeedFontSize(-0.08)" aria-label="Decrease text size">A-</button>
+          <button class="font-btn" onclick="changeFeedFontSize(0.08)" aria-label="Increase text size">A+</button>
+        </div>
+        <button class="refresh-btn" id="manual-refresh-btn" aria-label="Refresh Feeds">
+          <span>🔄</span> Refresh Feeds
+        </button>
+        <button class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle Theme">
+          <span>🌙</span> <span id="theme-text">Light Mode</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header & Mobile-Optimized Broadcast Branding -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-logo" id="brand-logo-link">
+        <div class="brand-text">
+          <span class="brand-title">Democrat News</span>
+          <span class="brand-categories-bar">POLITICS | MSU SPARTANS | DETROIT FREE PRESS | DETROIT SPORTS | WORLD NEWS</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" class="search-input" placeholder="Search headlines, outlets & topics..." aria-label="Search news articles">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Category Bar -->
+  <nav class="nav-bar" aria-label="News Categories">
+    <div class="container nav-inner">
+      <button class="nav-tab active" data-category="all" id="tab-all">
+        🌐 All Live Stories <span class="tab-count">0</span>
+      </button>
+      <button class="nav-tab" data-category="democrat" id="tab-democrat">
+        🏛️ Democratic & US Politics <span class="tab-count">0</span>
+      </button>
+      <button class="nav-tab" data-category="world" id="tab-world">
+        🌍 World News <span class="tab-count">0</span>
+      </button>
+      <button class="nav-tab" data-category="policy" id="tab-policy">
+        ⚡ Progressive Policy <span class="tab-count">0</span>
+      </button>
+      <button class="nav-tab" data-category="commentary" id="tab-commentary">
+        ✍️ Liberal Commentary <span class="tab-count">0</span>
+      </button>
+      <button class="nav-tab" data-category="msu" id="tab-msu">
+        🟢 MSU Spartans & Campus <span class="tab-count">0</span>
+      </button>
+      <button class="nav-tab" data-category="detroit-sports" id="tab-detroit-sports">
+        🏈 Detroit Sports <span class="tab-count">0</span>
+      </button>
+      <button class="nav-tab" data-category="detroit-news" id="tab-detroit-news">
+        🏙️ Detroit Free Press & Area News <span class="tab-count">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Breaking Live News Marquee Ticker -->
+  <div class="ticker-wrapper" aria-label="Breaking News Ticker">
+    <div class="ticker-label">
+      <span>🚨</span> TICKER
+    </div>
+    <div class="ticker-content" id="ticker-items">
+      <!-- Generated via JS -->
+    </div>
+  </div>
+
+  <!-- Main Content Layout -->
+  <main class="main-content container">
+
+    <!-- Featured Top Live Story -->
+    <section class="hero-section" id="hero-container">
+      <!-- Rendered dynamically in app.js -->
+    </section>
+
+    <!-- Main Articles Grid Stream (Full Width, Zero Sidebar) -->
+    <div class="content-grid">
+      <section class="feed-column">
+        <div class="section-header">
+          <h1 class="section-title" id="feed-heading">Latest Live News Stream</h1>
+          <span class="live-feed-indicator">⚡ Auto-refreshes every 2m</span>
+        </div>
+
+        <div class="news-grid" id="news-grid">
+          <!-- News Card Skeletons rendered initially, replaced by RSS items -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Full Story Reader Modal Overlay -->
+  <div class="modal-overlay" id="article-modal" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <button class="modal-close-btn" onclick="closeModal()" aria-label="Close Article">✕</button>
+      <div id="modal-content-area">
+        <!-- Rendered dynamically by app.js with full story & author name -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-brand-wrap">
+        <div>
+          <h3 style="font-family: var(--font-heading); font-weight: 900; font-size: 1.5rem; color: #fff; text-transform: uppercase;">Democrat News</h3>
+          <p style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 0.2rem;">
+            POLITICS | MSU SPARTANS | DETROIT FREE PRESS | DETROIT SPORTS & LOCAL | WORLD NEWS
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Democrat News. All rights reserved. Real Liberal, MSU, Detroit & World News Stream.</span>
+        <span>Detroit Free Press • Mother Jones • The Atlantic • Politico • NPR • AP • BBC • MS Now • The Guardian • Slate • MSU • Detroit Sports</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js?v=15"></script>
+</body>
+</html>

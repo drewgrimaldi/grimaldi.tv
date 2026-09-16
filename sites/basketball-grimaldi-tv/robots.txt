@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://basketball.grimaldi.tv/sitemap.xml

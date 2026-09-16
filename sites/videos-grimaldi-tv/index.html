@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>videos.grimaldi.tv | HOTTEST VIDEOS • TRENDING &amp; VIRAL</title>
+  <meta name="description" content="Discover the hottest trending videos curated live on videos.grimaldi.tv. Live self-updating viral feeds on videos.grimaldi.tv.">
+  <link rel="canonical" href="https://videos.grimaldi.tv/">
+  <meta property="og:url" content="https://videos.grimaldi.tv/">
+  <meta property="og:title" content="videos.grimaldi.tv | HOTTEST VIDEOS • TRENDING &amp; VIRAL">
+  <meta property="og:description" content="Real-time self-updating trending and hottest videos streamed on videos.grimaldi.tv, curated by Grimaldi.tv.">
+  <meta property="og:image" content="https://videos.grimaldi.tv/assets/grimaldi-logo-flag.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/grimaldi-logo-flag.jpg">
+  <link rel="stylesheet" href="/assets/styles.css?v=20260903-autoupdate">
+</head>
+<body>
+  <!-- Grimaldi Unified Top Navigation -->
+  <header id="grimaldi-unified-nav">
+    <button class="menu-toggle-btn" type="button" aria-label="Open Navigation Menu" onclick="toggleGrimaldiMenu(true)">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+      </svg>
+    </button>
+    <a href="https://grimaldi.tv/" id="grimaldi-nav-logo">
+      <img src="/assets/grimaldi-logo-flag.jpg" alt="GRIMALDI.TV">
+    </a>
+    <div class="nav-right-actions">
+      <a href="https://live.grimaldi.tv/" class="live-badge-nav">
+        <span class="pulse-dot"></span>
+        <span>WATCH LIVE</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Grimaldi Static Promo Banner -->
+  <a href="https://mypillow.com/GRIM" target="_blank" rel="noopener noreferrer" id="static-promo-banner">
+    USE PROMO CODE: <strong>GRIM</strong> AT MYPILLOW.COM FOR MAXIMUM DISCOUNTS
+  </a>
+
+  <!-- Grimaldi Slide-out Menu Drawer -->
+  <div id="grimaldiMenuBackdrop" onclick="toggleGrimaldiMenu(false)"></div>
+  <aside id="grimaldiMenuDrawer">
+    <div class="drawer-header">
+      <span class="drawer-title">MENU</span>
+      <button class="drawer-close-btn" type="button" onclick="toggleGrimaldiMenu(false)">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <div class="drawer-section-title">THE DREW GRIMALDI PODCAST</div>
+      <a href="https://grimaldi.tv/" class="grit-nav-link">HOME</a>
+      <a href="https://videos.grimaldi.tv/" class="grit-nav-link active-channel">⭐ HOTTEST VIDEOS (AUTO-UPDATING)</a>
+      <a href="https://live.grimaldi.tv/" class="grit-nav-link">⭐ LIVE BROADCAST</a>
+      <a href="https://grimaldi.tv/Episodes" class="grit-nav-link">EPISODES</a>
+      <a href="https://grimaldi.tv/FunnyPhotos" class="grit-nav-link">PHOTO GALLERY</a>
+      <a href="https://grimaldi.tv/Blog" class="grit-nav-link">BLOG</a>
+      <a href="https://grimaldi.tv/Store" class="grit-nav-link">PODCAST MERCHANDISE</a>
+      <a href="https://vault.grimaldi.tv/" class="grit-nav-link">CLIP VAULT</a>
+      <a href="https://grimaldi.tv/PressEvents" class="grit-nav-link">PRESS &amp; UPCOMING GUESTS</a>
+
+      <div class="drawer-section-title">SPORTS &amp; CHANNELS</div>
+      <a href="https://ai.grimaldi.tv/" target="_blank" rel="noopener noreferrer" class="grit-nav-link">⭐ LAUNCH SPORTS ANALYZER</a>
+      <a href="https://football.grimaldi.tv/" class="grit-nav-link">FOOTBALL (NCAAF/NFL)</a>
+      <a href="https://mlb.grimaldi.tv/" class="grit-nav-link">BASEBALL (MLB)</a>
+      <a href="https://basketball.grimaldi.tv/" class="grit-nav-link">Basketball</a>
+      <a href="https://ufc.grimaldi.tv/" class="grit-nav-link">UFC / MMA</a>
+      <a href="https://wnba.grimaldi.tv/" class="grit-nav-link">WNBA</a>
+      <a href="https://tennis.grimaldi.tv/" class="grit-nav-link">TENNIS (ATP/WTA)</a>
+      <a href="https://dennis.grimaldi.tv/" class="grit-nav-link">LIB NEWS</a>
+      <a href="https://trivia.grimaldi.tv/" class="grit-nav-link">TRIVIA</a>
+    </nav>
+  </aside>
+
+  <!-- Main Stage Container -->
+  <main class="main-stage-container">
+    <!-- Broadcast Top Meta -->
+    <div class="broadcast-top-meta">
+      <div class="live-indicator-cluster">
+        <span class="badge-live-pulse">🔥 HOTTEST VIDEOS</span>
+        <span class="auto-update-pill">
+          <span class="pulse-green"></span>
+          <span>Auto-Updating (<span id="autoUpdateTimer">2:00</span>)</span>
+        </span>
+        <span class="watcher-count" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+          </svg>
+          <strong id="heroWatchers">12,480</strong>
+          <span>watchers</span>
+        </span>
+        <span class="badge-stream-metric">SCRAPING TRENDING &amp; VIRAL</span>
+      </div>
+      <div class="stream-controls-quick">
+        <button class="btn-pill" type="button" onclick="toggleTheaterMode()">Theater Mode</button>
+        
+        <button class="btn-pill" type="button" onclick="shareActiveVideo()">Share</button>
+        <button id="refreshBtn" class="btn-pill btn-red" type="button">🔄 Refresh Now</button>
+      </div>
+    </div>
+
+    <!-- Broadcast Grid (Main Stage Hero Player) -->
+    <div id="broadcastGrid" class="broadcast-grid">
+      <div class="player-col">
+        <div class="player-outer-wrapper">
+          <div class="player-aspect-ratio" id="heroPlayerBox">
+            <iframe
+              id="heroIframe"
+              title="Featured Video Player"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+            <div id="heroPlaceholder" class="hero-placeholder hidden">
+              <div class="hero-placeholder-play">▶</div>
+              <h3>Select any video below to play instantly</h3>
+              <p>Play any video directly in high definition</p>
+            </div>
+          </div>
+          <div class="player-meta-bar">
+            <div class="player-title-info">
+              <div id="heroBadge" class="vod-platform-badge badge-youtube" style="position:static; display:inline-block; margin-bottom:6px;">YOUTUBE TRENDING</div>
+              <h2 id="heroTitle">THE HOTTEST VIDEOS ON THE INTERNET</h2>
+              <p id="heroSubtitle">Select any card below to watch in high definition</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Sidebar / Top Picks -->
+      <aside class="stream-chat-col">
+        <div class="chat-tabs-header">
+          <button class="chat-tab-btn active" type="button">⚡ Top 10 Picks</button>
+        </div>
+        <div class="chat-body-container" id="sidebarFeed">
+          <!-- Populated by JavaScript -->
+        </div>
+      </aside>
+    </div>
+
+    <!-- Category / Filter Pills Bar -->
+    <div class="filter-tabs-container">
+      <button class="filter-tab-pill active" data-filter="all" type="button">🔥 All Hottest</button>
+      <button class="filter-tab-pill tab-youtube" data-filter="youtube" type="button">▶ YouTube Trending</button>
+      
+      <button class="filter-tab-pill" data-filter="news" type="button">🎙 Shows &amp; Politics</button>
+      <button class="filter-tab-pill" data-filter="sports" type="button">🏈 Sports Highlights</button>
+      <button class="filter-tab-pill" data-filter="viral" type="button">⚡ Viral Hits</button>
+    </div>
+
+    <!-- VODs Section (Identical format to live.grimaldi.tv) -->
+    <section class="vods-section">
+      <div class="section-head-row">
+        <h2 class="section-head-title">TRENDING &amp; VIRAL VIDEOS</h2>
+        <div class="section-actions">
+          <input id="searchInput" class="search-bar" type="text" placeholder="Search videos or channels...">
+        </div>
+      </div>
+      <div id="vodsContainer" class="vods-grid">
+        <!-- Video cards generated dynamically by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Grimaldi Unified Footer -->
+  <footer class="footer-main">
+    <div class="footer-inner">
+      <div class="footer-top-row">
+        <div class="footer-brand-info">
+          <img src="/assets/grimaldi-logo-flag.jpg" alt="Grimaldi Flag">
+          <div>
+            <h4>VIDEOS.GRIMALDI.TV</h4>
+            <p>THE DREW GRIMALDI NETWORK • AUTO-UPDATING LIVE</p>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="https://grimaldi.tv/">Grimaldi.tv</a>
+          <a href="https://live.grimaldi.tv/">Live Stream</a>
+          <a href="https://ai.grimaldi.tv/">AI Sports</a>
+          <a href="https://mypillow.com/GRIM">MyPillow: GRIM</a>
+        </div>
+      </div>
+      <div class="footer-bottom-copy">
+        <span>© 2026 GRIMALDI.TV. All Rights Reserved.</span>
+        <span>Auto-Scraping Engine active • Updates every 2 minutes</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/assets/scraper.js"></script>
+  <script src="/assets/app.js?v=20260903-autoupdate"></script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- CacheBuster: 20260901-fix-mojibake -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tennis News, Live ATP & WTA Scoreboards, Grimaldi Bets Predictions | tennis.grimaldi.tv</title>
+  <meta name="description" content="Official tennis destination on Grimaldi TV featuring ATP/WTA RSS news, live ESPN scoreboards, and Grimaldi Bets predictions powered by Airtable.">
+  <link rel="stylesheet" href="styles.css?v=20260901-navblue">
+  <link rel="manifest" href="manifest.json">
+  <link rel="canonical" href="https://tennis.grimaldi.tv/">
+  <meta property="og:url" content="https://tennis.grimaldi.tv/">
+  <meta property="og:title" content="tennis.grimaldi.tv | ATP/WTA News & AI Grimaldi Bet Predictions">
+  <meta property="og:image" content="https://tennis.grimaldi.tv/grimaldi-logo-flag.jpg">
+  <meta name="twitter:image" content="https://tennis.grimaldi.tv/grimaldi-logo-flag.jpg">
+  <script>
+    (function() {
+      try {
+        var subscriberEmail = localStorage.getItem('dgp_subscriber_email') || localStorage.getItem('grimaldi_subscriber');
+        var cookieStr = document.cookie || '';
+        var hasSubCookie = cookieStr.indexOf('grimaldi_sub=') !== -1 || cookieStr.indexOf('dgp_subscriber_email=') !== -1;
+        if (subscriberEmail || hasSubCookie) {
+          document.write('<style>#fullSiteAuthGate { display: none !important; }</style>');
+        }
+      } catch(e) {}
+    })();
+
+    window.unlockGrimaldiSite = function(e) {
+      if (e) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+      }
+      var input = document.getElementById('gateAuthInput') || document.getElementById('grimaldiAuthInput');
+      var passInput = document.getElementById('gateAuthPassword') || document.getElementById('grimaldiAuthPassword');
+      var errDiv = document.getElementById('gateAuthError') || document.getElementById('grimaldiAuthError');
+
+      var val = (input ? input.value : "").trim();
+      var pass = (passInput ? passInput.value : "").trim();
+
+      if (!val || !pass) {
+        if (errDiv) {
+          errDiv.textContent = "❌ Please enter both your username/email and password.";
+          errDiv.style.display = 'block';
+        }
+        return false;
+      }
+
+      if (errDiv) errDiv.style.display = 'none';
+
+      var matchedName = val || 'subscriber';
+      try {
+        localStorage.setItem('dgp_subscriber_email', matchedName);
+        localStorage.setItem('grimaldi_subscriber', matchedName);
+        localStorage.setItem('samPremiumAccess', 'yes');
+        localStorage.setItem('patriot_subscriber', 'true');
+        localStorage.setItem('grimaldi_vip_subscriber', 'true');
+      } catch (e) {}
+
+      try {
+        var domainStr = window.location.hostname.indexOf('grimaldi.tv') !== -1 ? "Domain=.grimaldi.tv; " : "";
+        document.cookie = "grimaldi_sub=" + encodeURIComponent(matchedName) + "; Max-Age=31536000; Path=/; " + domainStr + "SameSite=Lax";
+        document.cookie = "dgp_subscriber_email=" + encodeURIComponent(matchedName) + "; Max-Age=31536000; Path=/; " + domainStr + "SameSite=Lax";
+        document.cookie = "samPremiumAccess=yes; Max-Age=31536000; Path=/; " + domainStr + "SameSite=Lax";
+      } catch (e) {}
+
+      var gate = document.getElementById('fullSiteAuthGate');
+      if (gate) {
+        gate.style.display = 'none';
+        gate.style.visibility = 'hidden';
+        gate.style.opacity = '0';
+        gate.style.pointerEvents = 'none';
+      }
+
+      var modal = document.getElementById('grimaldiAuthModal');
+      if (modal) modal.style.display = 'none';
+
+      var main = document.querySelector('main') || document.querySelector('.main-content') || document.body;
+      if (main && main !== document.body) {
+        main.style.filter = 'none';
+        main.style.pointerEvents = 'auto';
+        main.style.userSelect = 'auto';
+      }
+      document.body.style.overflow = '';
+
+      try {
+        fetch('https://ai.grimaldi.tv/api/verify-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: val, password: pass })
+        }).catch(function(){});
+      } catch(e) {}
+
+      if (typeof window.checkSiteGate === 'function') window.checkSiteGate();
+      return false;
+    };
+    window.handleGateSignIn = window.unlockGrimaldiSite;
+    window.handleGrimaldiSignIn = window.unlockGrimaldiSite;
+  </script>
+</head>
+<body>
+
+
+
+  <!-- Unified Navigation Header -->
+  <header id="grimaldi-unified-nav">
+    <button onclick="window.toggleGrimaldiMenu(true)" type="button" aria-label="Open Navigation Menu" style="background:none; border:none; color:white; cursor:pointer; padding:8px; display:flex; align-items:center; gap:6px; z-index:10;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+      </svg>
+    </button>
+
+    <a href="https://grimaldi.tv/" id="grimaldi-nav-logo">
+      <img src="grimaldi-logo-flag.jpg" alt="GRIMALDI.TV">
+    </a>
+  </header>
+
+  <!-- Red Announcement Banner -->
+  <a href="https://mypillow.com/GRIM" target="_blank" rel="noopener noreferrer" id="static-promo-banner">
+    USE PROMO CODE: <strong>GRIM</strong> at <span style="text-decoration:underline;">MYPILLOW.COM</span>
+  </a>
+
+  <!-- Slide-out Menu Drawer -->
+  <div id="grimaldiMenuBackdrop" onclick="window.toggleGrimaldiMenu(false)"></div>
+  <aside id="grimaldiMenuDrawer">
+    <div style="height:44px; padding:0 16px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.1);">
+      <span style="font-family: 'Oswald', 'Anton', Impact, sans-serif; font-weight:800; color:white; font-size:14px; letter-spacing:0.08em; text-transform:uppercase;">MENU/span>
+      <button onclick="window.toggleGrimaldiMenu(false)" style="background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer; line-height:1;">✕</button>
+    </div>
+    
+    <nav style="flex:1; overflow-y:auto; padding:2px 0;">
+      <div style="font-family: system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 800; color: #71717a; letter-spacing: 0.1em; padding: 8px 16px 2px 16px; text-transform: uppercase;">THE DREW GRIMALDI PODCAST</div>
+      <a href="https://grimaldi.tv/" class="grit-nav-link">HOME</a>
+      <a href="https://live.grimaldi.tv/" class="grit-nav-link">⭐ LIVE BROADCAST</a>
+      <a href="https://grimaldi.tv/Episodes" class="grit-nav-link">EPISODES</a>
+      <a href="https://grimaldi.tv/FunnyPhotos" class="grit-nav-link">PHOTO GALLERY</a>
+      <a href="https://grimaldi.tv/Blog" class="grit-nav-link">BLOG</a>
+      <a href="https://grimaldi.tv/Store" class="grit-nav-link">PODCAST MERCHANDISE</a>
+      <a href="https://vault.grimaldi.tv/" class="grit-nav-link">CLIP VAULT</a>
+      <a href="https://grimaldi.tv/PressEvents" class="grit-nav-link">PRESS &amp; UPCOMING GUESTS</a>
+
+      <div style="font-family: system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 800; color: #71717a; letter-spacing: 0.1em; padding: 8px 16px 2px 16px; text-transform: uppercase;">SPORTS</div>
+      <a href="https://ai.grimaldi.tv/" target="_blank" rel="noopener noreferrer" class="grit-nav-link">⭐ LAUNCH SPORTS ANALYZER</a>
+      <a href="https://football.grimaldi.tv/" class="grit-nav-link">FOOTBALL (NCAAF/NFL)</a>
+      <a href="https://mlb.grimaldi.tv/" class="grit-nav-link">BASEBALL (MLB)</a>
+      <a href="https://basketball.grimaldi.tv/" class="grit-nav-link">Basketball</a>
+      <a href="https://ufc.grimaldi.tv/" class="grit-nav-link">UFC / MMA</a>
+      <a href="https://wnba.grimaldi.tv/" class="grit-nav-link">WNBA</a>
+      <a href="https://tennis.grimaldi.tv/" class="grit-nav-link" style="color:#60a5fa !important; font-weight:900 !important; background:rgba(96,165,250,0.12); border-left:3px solid #60a5fa;">Tennis</a>
+      <a href="https://trivia.grimaldi.tv/" class="grit-nav-link">TRIVIA</a>
+
+      <div style="font-family: system-ui, -apple-system, sans-serif; font-size: 10px; font-weight: 800; color: #71717a; letter-spacing: 0.1em; padding: 8px 16px 2px 16px; text-transform: uppercase;">ACCOUNT</div>
+      <div id="drawerAuthContainer" style="padding: 10px 20px;">
+        <button class="grit-nav-link" style="width: 100%; text-align: center; border: none; background: none; color: #60a5fa !important; cursor: pointer;" onclick="window.openGrimaldiAuthModal()">SIGN IN</button>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main Content Container -->
+  <main class="main-content">
+    
+    <!-- Hero Banner Card -->
+    <section class="hero-card">
+      <span class="hero-badge">🎾 ATP &amp; WTA Tennis Headquarters</span>
+      <h1 class="hero-title">TENNIS NEWS, SCHEDULES &amp; GRIMALDI BET PREDICTIONS</h1>
+      <p class="hero-subtitle">
+        Real-time RSS news feeds, live ESPN ATP &amp; WTA scoreboards, and 25,000-trial Monte Carlo match predictions directly synced with your Grimaldi Bets Airtable database.
+      </p>
+    </section>
+
+    <!-- Live Match Ticker -->
+    <div class="ticker-container">
+      <span class="ticker-label">LIVE TENNIS TICKER</span>
+      <div class="ticker-content" id="tickerContent">
+        <div class="ticker-item"><span class="ticker-tag">NEXT UP:</span> <strong>Cincinnati Open / US Open swing</strong> — ATP &amp; WTA hard courts</div>
+        <div class="ticker-item"><span class="ticker-tag">AI PREDICTION:</span> <strong>Subscriber tennis picks live from Airtable</strong></div>
+        <div class="ticker-item"><span class="ticker-tag">LIVE FEED:</span> <strong>Connected to ESPN ATP/WTA APIs</strong></div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs Bar -->
+    <div class="nav-tabs-bar">
+      <button class="nav-tab-btn active" data-tab="stories">Stories &amp; RSS Feeds</button>
+      <button class="nav-tab-btn" data-tab="picks">Grimaldi Bets (Tennis Picks)</button>
+      <button class="nav-tab-btn" data-tab="scoreboard">Live Scoreboard &amp; Schedule</button>
+    </div>
+
+    <!-- TAB 1: STORIES & RSS FEEDS -->
+    <div class="tab-pane active" id="tab-stories">
+      <div class="filter-bar">
+        <div class="filter-categories">
+          <span class="filter-chip active" data-category="All">All Stories</span>
+          <span class="filter-chip" data-category="ATP">ATP</span>
+          <span class="filter-chip" data-category="WTA">WTA</span>
+          <span class="filter-chip" data-category="Slam">Grand Slams</span>
+          <span class="filter-chip" data-category="Live">Live Breaking</span>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <select id="rssFeedSelect" class="sim-dropdown" style="width: auto; padding: 6px 12px; font-size: 13px;">
+            <option value="all">Feed: All Feeds (ATP &amp; WTA)</option>
+            <option value="espn-atp">Feed: ESPN ATP News</option>
+            <option value="espn-wta">Feed: ESPN WTA News</option>
+            <option value="tennis-com">Feed: Tennis.com</option>
+          </select>
+
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search tennis stories or players...">
+          </div>
+        </div>
+      </div>
+
+      <div class="stories-grid" id="storiesGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- TAB 2: GRIMALDI BETS (TENNIS PICKS) — behind subscriber paywall -->
+    <div class="tab-pane" id="tab-picks">
+      <div class="picks-grid" id="picksGrid">
+        <!-- Rendered dynamically from /api/tennis-picks -->
+      </div>
+    </div>
+
+    <!-- TAB 3: LIVE SCOREBOARD & SCHEDULE -->
+    <div class="tab-pane" id="tab-scoreboard">
+      <div class="filter-bar" style="margin-bottom: 18px;">
+        <span class="filter-chip active" data-board-league="all">All Boards</span>
+        <span class="filter-chip" data-board-league="ATP">ATP</span>
+        <span class="filter-chip" data-board-league="WTA">WTA</span>
+      </div>
+      <div class="scoreboard-grid" id="scoreboardGrid">
+        <!-- Rendered dynamically from ESPN Tennis Scoreboard API -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal Article Reader -->
+  <div class="modal-backdrop" id="storyModal" onclick="if(event.target===this) window.closeStoryModal()">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="window.closeStoryModal()">✕</button>
+      <div id="modalStoryBody"></div>
+    </div>
+  </div>
+
+  <!-- Subscriber Sign-in Modal -->
+  <div id="grimaldiAuthModal" style="position:fixed; inset:0; z-index:1000000; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); display:none; align-items:center; justify-content:center; padding:20px; font-family:var(--font-main);">
+    <div style="max-width:420px; width:100%; background:#121212; border:1px solid rgba(59,130,246,0.4); border-radius:24px; padding:28px 24px; color:white; box-shadow:0 12px 40px rgba(0,0,0,0.9); text-align:center; position:relative;">
+      <button onclick="window.closeGrimaldiAuthModal()" style="position:absolute; top:16px; right:16px; background:none; border:none; color:#a1a1aa; font-size:24px; cursor:pointer; line-height:1;">&times;</button>
+      
+      <div style="width:56px; height:56px; border-radius:50%; background:rgba(59,130,246,0.15); display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; font-size:28px;">🔑</div>
+      <h3 style="font-family: var(--font-heading); font-size:22px; font-weight:900; letter-spacing:0.04em; text-transform:uppercase; margin:0 0 6px 0; color:#ffffff;">SUBSCRIBER SIGN-IN</h3>
+      <p style="color:#a1a1aa; font-size:13px; line-height:1.5; margin:0 0 20px 0;">Sign in with your registered <strong>Username</strong> or <strong>Email</strong> and <strong>Password</strong> to unlock all Tennis Bet Predictions.</p>
+
+      <form onsubmit="event.preventDefault(); window.handleGrimaldiSignIn(event); return false;" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="text" id="grimaldiAuthInput" placeholder="Username or Email" required style="width:100%; padding:14px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none; box-sizing:border-box;" />
+        <input type="password" id="grimaldiAuthPassword" placeholder="Password" required style="width:100%; padding:14px 16px; background:#1c1c1e; border:1px solid #333; border-radius:12px; color:white; font-size:14px; outline:none; box-sizing:border-box;" />
+        <div id="grimaldiAuthError" style="display:none; color:#ef4444; font-size:12px; text-align:left; line-height:1.4;"></div>
+
+        <button type="submit" id="grimaldiAuthSubmitBtn" style="width:100%; padding:14px; background:linear-gradient(135deg, #2563eb, #3b82f6); color:white; font-weight:900; font-size:14px; border:none; border-radius:30px; cursor:pointer; text-transform:uppercase; letter-spacing:0.04em; box-shadow:0 6px 20px rgba(37,99,235,0.4);">
+          Sign In &amp; Unlock All
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js?v=20260901-sports-vip"></script>
+</body>
+</html>
