@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin
-Sitemap: https://vault.grimaldi.tv/sitemap.xml

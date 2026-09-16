@@ -1,13 +1,17 @@
-# grimaldi.tv
+# ParlayKings (parlaykings.net)
 
-Current state of the Grimaldi.tv + ParlayKings web properties on Cloudflare,
-as pulled 2026-09-16. See [SITES.md](SITES.md) for the full manifest
-(repo dir → Cloudflare project → domain → source).
+Current source of the ParlayKings Cloudflare Worker (SAM — Sports Analysis
+Machine), as deployed. Cloudflare worker name: `ai`. Live version: c13de2ed.
 
-- `workers/` — the 8 Workers scripts. `workers/parlaykings` is the full
-  ParlayKings source (SAM / parlaykings.net, Cloudflare worker `ai`); the
-  rest pair local sources (where they exist) with byte-exact deployed bundles.
-- `sites/` — the 15 Pages sites, from local folders (videos- is a live mirror).
+Serves: ai.grimaldi.tv, parlaykings.net, www.parlaykings.net,
+parlaykings.app, www.parlaykings.app.
 
-No secrets live here: `*.settings.json` files carry binding names only,
-and `*.bak`, `node_modules/`, `.wrangler/`, and OS noise are excluded.
+- `workers/parlaykings/` — full worker source, mirrored from the ParlayKings6
+  working copy. Deploy from there with `wrangler deploy`.
+- `workers/parlaykings/deployed-ai-20260915.js` — byte-exact code served by
+  Cloudflare at pull time. `ai.settings.json` — live bindings/compat
+  settings (binding names only, never secret values).
+- `SITES.md` — deploy notes and version history pointer.
+
+No secrets live here: `*.bak`, `node_modules/`, `.wrangler/`, `.env*`,
+and OS noise are excluded.

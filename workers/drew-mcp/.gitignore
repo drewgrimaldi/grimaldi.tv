@@ -1,5 +1,0 @@
-node_modules/
-.dev.vars
-secrets-bulk.json
-meta-ai-connection.json
-.wrangler/

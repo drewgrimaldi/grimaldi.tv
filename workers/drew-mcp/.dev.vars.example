@@ -1,6 +1,0 @@
-# Copy to .dev.vars for local dev - NEVER commit real keys
-SUPABASE_URL=https://qfldfzjqufynrpnjsgex.supabase.co
-SUPABASE_SERVICE_KEY=sb_secret_..._ROTATE_THIS
-AIRTABLE_PAT=pat_...
-AIRTABLE_BASE_ID=app...
-MCP_AUTH_KEY=make-a-random-32-char-string

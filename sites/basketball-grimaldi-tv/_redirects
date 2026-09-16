@@ -1,5 +1,0 @@
-/api/verify-login  https://ai.grimaldi.tv/api/verify-login  308
-/api/sam-login  https://ai.grimaldi.tv/api/verify-login  308
-/rss  /rss.xml  301
-/feed /rss.xml  301
-/feed/  /rss.xml  301

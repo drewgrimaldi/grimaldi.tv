@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://wnba.grimaldi.tv/sitemap.xml
