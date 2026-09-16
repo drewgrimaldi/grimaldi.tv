@@ -99,6 +99,8 @@ let fetchReply = null;
 // ---- load the REAL code under test ----
 eval('var convoId = \'c1\';');
 eval('var conversationHistory = [];');
+eval('var pinsCache = { chats: {}, picks: {} };');
+eval(extract('loadPins'));
 eval(extract('tidyReasoningText'));
 eval(extract('buildCachedThinking'));
 eval(extract('renderReasoning'));

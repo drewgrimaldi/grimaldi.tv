@@ -3,7 +3,7 @@
 ## Worker
 | Repo dir | Worker | Serves | Source |
 |---|---|---|---|
-| workers/parlaykings | `ai` | ai.grimaldi.tv, parlaykings.net, www.parlaykings.net, parlaykings.app, www.parlaykings.app | Full source (ParlayKings6). Live: c13de2ed |
+| workers/parlaykings | `ai` | ai.grimaldi.tv, parlaykings.net, www.parlaykings.net, parlaykings.app, www.parlaykings.app | Full source (ParlayKings6). Live: d8dc8873 |
 
 `deployed-ai-20260915.js` = byte-exact code served by Cloudflare at pull
 time. `ai.settings.json` = live bindings/compat settings (binding names

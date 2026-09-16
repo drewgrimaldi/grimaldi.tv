@@ -27,6 +27,14 @@ var __name22222222222 = /* @__PURE__ */ __name2222222222((target, value) => __de
 var CHANGELOG = [
   {
     version: "1.6",
+    notes: `USER PROFILES: NOTIFY PREFS, SETTINGS, AVATARS. The KV profile record (built for pins) is now a full user profile: notification prefs (master toggle, per-league toggles, 50-100 minimum confidence, quiet hours) plus settings with display name and avatar. New profile/settings UI in the chat drawer: prefs form plus picture upload with client-side 512px downscale. Avatars target R2 (bucket env.AVATARS) with MIME magic-byte check, 2 MB cap, and server-side dimension parsing for JPEG/PNG/GIF/WebP - and the whole flow degrades gracefully until R2 is enabled (upload control hidden, everything else works). To enable: create bucket parlaykings-avatars and add [[r2_buckets]] binding="AVATARS" to wrangler.jsonc. Covered by tests/profile.test.js (55/55). No notification sending logic - prefs only.`
+  },
+  {
+    version: "1.6",
+    notes: `PIN CHATS AND PICKS. Chat history now supports pinning entire chats and individual games/picks, freely combined. Pins are per-user and persistent in a KV profile record (profile:<user-or-guest-ns>) whose schema reserves notify/settings sections for later features - no notification logic in this change. Turn picks are persisted at save time so pinned games render without re-parsing text; pinned chats get their own history section with pin/unpin toggles, and each saved pick row carries a pin button. Deleting a chat prunes its pins. Caps: 100 chat pins, 200 pick pins. Covered by tests/pins.test.js (49/49).`
+  },
+  {
+    version: "1.6",
     notes: `TENNIS COIN FLIPS STAND, CAPPED AT 3 A DAY. Genuinely even tennis (model calls 50/50, or sim split within 2 points) now stands as an honest 50/50 — logged, grades Push — instead of being forced onto a side. Daily KV counter (ET day, 48h TTL) caps stands at TENNIS_FIFTYFIFTY_DAILY_CAP; past the cap the request is declined as too-close-to-call with nothing logged and no credit deducted. Other leagues untouched; counter failures fail open to standing. Covered by tests/tennis-fiftyfifty-cap.test.js.`
   },
   {
@@ -14648,12 +14656,269 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
     __name2(loadConvoIndex, "loadConvoIndex");
     __name22(loadConvoIndex, "loadConvoIndex");
     __name222(loadConvoIndex, "loadConvoIndex");
+    var MAX_CHAT_PINS = 100;
+    var MAX_PICK_PINS = 200;
+    function profileKeyFor(ns) {
+      return `profile:${ns}`;
+    }
+    __name(profileKeyFor, "profileKeyFor");
+    __name2(profileKeyFor, "profileKeyFor");
+    function defaultUserProfile() {
+      return { v: 1, updatedAt: 0, pins: { chats: {}, picks: {} }, notify: {}, settings: {} };
+    }
+    __name(defaultUserProfile, "defaultUserProfile");
+    __name2(defaultUserProfile, "defaultUserProfile");
+    function normalizeUserProfile(raw) {
+      const base = defaultUserProfile();
+      if (!raw || typeof raw !== "object") return base;
+      const pins = raw.pins && typeof raw.pins === "object" ? raw.pins : {};
+      const chats = pins.chats && typeof pins.chats === "object" ? pins.chats : {};
+      const picks = pins.picks && typeof pins.picks === "object" ? pins.picks : {};
+      const trimByTime = (obj, cap) => {
+        const keys = Object.keys(obj);
+        if (keys.length <= cap) return obj;
+        const ranked = keys.map((k) => ({ k, at: Number(obj[k] && obj[k].pinnedAt) || 0 }));
+        ranked.sort((a, b) => b.at - a.at);
+        const keep = {};
+        for (const r of ranked.slice(0, cap)) keep[r.k] = obj[r.k];
+        return keep;
+      };
+      return {
+        v: 1,
+        updatedAt: Number(raw.updatedAt) || 0,
+        pins: { chats: trimByTime(chats, MAX_CHAT_PINS), picks: trimByTime(picks, MAX_PICK_PINS) },
+        notify: raw.notify && typeof raw.notify === "object" ? raw.notify : {},
+        settings: raw.settings && typeof raw.settings === "object" ? raw.settings : {}
+      };
+    }
+    __name(normalizeUserProfile, "normalizeUserProfile");
+    __name2(normalizeUserProfile, "normalizeUserProfile");
+    async function loadUserProfile() {
+      try {
+        const raw = await convosKv.get(profileKeyFor(convosNs));
+        return normalizeUserProfile(raw ? JSON.parse(raw) : null);
+      } catch (err) {
+        return defaultUserProfile();
+      }
+    }
+    __name(loadUserProfile, "loadUserProfile");
+    __name2(loadUserProfile, "loadUserProfile");
+    async function saveUserProfile(profile) {
+      profile.updatedAt = Date.now();
+      await convosKv.put(profileKeyFor(convosNs), JSON.stringify(profile), { expirationTtl: 7776e3 });
+      return profile;
+    }
+    __name(saveUserProfile, "saveUserProfile");
+    __name2(saveUserProfile, "saveUserProfile");
+    function sanitizeChatPinTitle(title) {
+      return String(title || "").slice(0, 60) || "Untitled chat";
+    }
+    __name(sanitizeChatPinTitle, "sanitizeChatPinTitle");
+    __name2(sanitizeChatPinTitle, "sanitizeChatPinTitle");
+    function sanitizePickPin(entry) {
+      if (!entry || typeof entry !== "object") return null;
+      const matchup = String(entry.matchup || "").slice(0, 200);
+      const winner = String(entry.winner || "").slice(0, 120);
+      const confidence = Number(entry.confidence);
+      if (!matchup || !winner || !Number.isFinite(confidence)) return null;
+      const at = Number(entry.at);
+      if (!Number.isFinite(at) || at <= 0) return null;
+      return {
+        matchup,
+        winner,
+        confidence,
+        league: String(entry.league || "").slice(0, 40),
+        eventDate: String(entry.eventDate || "").slice(0, 40),
+        at
+      };
+    }
+    __name(sanitizePickPin, "sanitizePickPin");
+    __name2(sanitizePickPin, "sanitizePickPin");
+    function pickPinKey(convoId, at) {
+      return `${convoId}:${at}`;
+    }
+    __name(pickPinKey, "pickPinKey");
+    __name2(pickPinKey, "pickPinKey");
+    function pinChatPin(profile, id, title) {
+      if (!profile || !profile.pins || !profile.pins.chats) return { ok: false, error: "Bad profile." };
+      if (Object.keys(profile.pins.chats).length >= MAX_CHAT_PINS && !profile.pins.chats[id]) {
+        return { ok: false, error: "Pin limit reached." };
+      }
+      profile.pins.chats[id] = { pinnedAt: Date.now(), title: sanitizeChatPinTitle(title) };
+      return { ok: true };
+    }
+    __name(pinChatPin, "pinChatPin");
+    __name2(pinChatPin, "pinChatPin");
+    function unpinChatPin(profile, id) {
+      if (profile && profile.pins && profile.pins.chats) delete profile.pins.chats[id];
+      return { ok: true };
+    }
+    __name(unpinChatPin, "unpinChatPin");
+    __name2(unpinChatPin, "unpinChatPin");
+    function pinPickPin(profile, key, entry) {
+      if (!profile || !profile.pins || !profile.pins.picks) return { ok: false, error: "Bad profile." };
+      const clean = sanitizePickPin(entry);
+      if (!clean) return { ok: false, error: "Bad pick." };
+      if (Object.keys(profile.pins.picks).length >= MAX_PICK_PINS && !profile.pins.picks[key]) {
+        return { ok: false, error: "Pin limit reached." };
+      }
+      profile.pins.picks[key] = { ...clean, pinnedAt: Date.now() };
+      return { ok: true };
+    }
+    __name(pinPickPin, "pinPickPin");
+    __name2(pinPickPin, "pinPickPin");
+    function unpinPickPin(profile, key) {
+      if (profile && profile.pins && profile.pins.picks) delete profile.pins.picks[key];
+      return { ok: true };
+    }
+    __name(unpinPickPin, "unpinPickPin");
+    __name2(unpinPickPin, "unpinPickPin");
+    function prunePinsForConvo(profile, convoId) {
+      if (!profile || !profile.pins) return profile;
+      if (profile.pins.chats) delete profile.pins.chats[convoId];
+      if (profile.pins.picks) {
+        for (const key of Object.keys(profile.pins.picks)) {
+          if (key === convoId || key.startsWith(convoId + ":")) delete profile.pins.picks[key];
+        }
+      }
+      return profile;
+    }
+    __name(prunePinsForConvo, "prunePinsForConvo");
+    __name2(prunePinsForConvo, "prunePinsForConvo");
+  var MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+  var MAX_AVATAR_DIM = 2048;
+  var AVATAR_MIMES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" };
+  function avatarBucket(env) {
+    try {
+      return (env && env.AVATARS) || null;
+    } catch (err) {
+      return null;
+    }
+  }
+  __name(avatarBucket, "avatarBucket");
+  __name2(avatarBucket, "avatarBucket");
+  function readU16BE(bytes, o) {
+    return bytes[o] * 256 + bytes[o + 1];
+  }
+  __name(readU16BE, "readU16BE");
+  __name2(readU16BE, "readU16BE");
+  function readU32BE(bytes, o) {
+    return bytes[o] * 16777216 + bytes[o + 1] * 65536 + bytes[o + 2] * 256 + bytes[o + 3];
+  }
+  __name(readU32BE, "readU32BE");
+  __name2(readU32BE, "readU32BE");
+  function sniffAvatarMime(bytes) {
+    if (!bytes || bytes.length < 12) return null;
+    if (bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71 &&
+        bytes[4] === 13 && bytes[5] === 10 && bytes[6] === 26 && bytes[7] === 10) return "image/png";
+    if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return "image/jpeg";
+    if (bytes[0] === 71 && bytes[1] === 73 && bytes[2] === 70 && bytes[3] === 56 &&
+        (bytes[4] === 55 || bytes[4] === 57) && bytes[5] === 97) return "image/gif";
+    if (bytes[0] === 82 && bytes[1] === 73 && bytes[2] === 70 && bytes[3] === 70 &&
+        bytes[8] === 87 && bytes[9] === 69 && bytes[10] === 66 && bytes[11] === 80) return "image/webp";
+    return null;
+  }
+  __name(sniffAvatarMime, "sniffAvatarMime");
+  __name2(sniffAvatarMime, "sniffAvatarMime");
+  function parseImageDimensions(bytes, mime) {
+    try {
+      if (!bytes || !bytes.length) return null;
+      if (mime === "image/png") {
+        if (bytes.length < 24) return null;
+        return { w: readU32BE(bytes, 16), h: readU32BE(bytes, 20) };
+      }
+      if (mime === "image/gif") {
+        if (bytes.length < 10) return null;
+        return { w: bytes[6] + bytes[7] * 256, h: bytes[8] + bytes[9] * 256 };
+      }
+      if (mime === "image/jpeg") {
+        let o = 2;
+        while (o + 9 < bytes.length) {
+          if (bytes[o] !== 255) return null;
+          const marker = bytes[o + 1];
+          if (marker === 217 || marker === 1) return null;
+          if (marker >= 208 && marker <= 215) { o += 2; continue; }
+          const len = readU16BE(bytes, o + 2);
+          if (len < 2 || o + len + 2 > bytes.length + 2) return null;
+          if (marker >= 192 && marker <= 195) {
+            return { h: readU16BE(bytes, o + 5), w: readU16BE(bytes, o + 7) };
+          }
+          o += 2 + len;
+        }
+        return null;
+      }
+      if (mime === "image/webp") {
+        if (bytes.length < 25) return null;
+        const four = (at) => String.fromCharCode(bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]);
+        const chunk = four(12);
+        if (chunk === "VP8 ") {
+          if (bytes.length < 30) return null;
+          const w = (bytes[26] + bytes[27] * 256) & 16383;
+          const h = (bytes[28] + bytes[29] * 256) & 16383;
+          return { w, h };
+        }
+        if (chunk === "VP8L") {
+          if (bytes.length < 25) return null;
+          const b0 = bytes[21], b1 = bytes[22], b2 = bytes[23], b3 = bytes[24];
+          return { w: 1 + (((b1 & 63) << 8) | b0), h: 1 + (((b3 & 15) << 10) | (b2 << 2) | ((b1 & 192) >> 6)) };
+        }
+        if (chunk === "VP8X") {
+          if (bytes.length < 30) return null;
+          const w = 1 + (bytes[24] + bytes[25] * 256 + bytes[26] * 65536);
+          const h = 1 + (bytes[27] + bytes[28] * 256 + bytes[29] * 65536);
+          return { w, h };
+        }
+        return null;
+      }
+      return null;
+    } catch (err) {
+      return null;
+    }
+  }
+  __name(parseImageDimensions, "parseImageDimensions");
+  __name2(parseImageDimensions, "parseImageDimensions");
+  function sanitizeNotifyPrefs(input) {
+    const d = { enabled: false, leagues: {}, minConfidence: 60, quietHours: { start: null, end: null } };
+    if (!input || typeof input !== "object") return d;
+    d.enabled = input.enabled === true;
+    if (input.leagues && typeof input.leagues === "object") {
+      let n = 0;
+      for (const k of Object.keys(input.leagues)) {
+        if (n >= 30) break;
+        const name = String(k).slice(0, 20);
+        if (!name) continue;
+        d.leagues[name] = input.leagues[k] === true;
+        n++;
+      }
+    }
+    const mc = Math.round(Number(input.minConfidence));
+    d.minConfidence = Number.isFinite(mc) ? Math.min(100, Math.max(50, mc)) : 60;
+    const hhmm = (v) => {
+      const m = /^([01][0-9]|2[0-3]):[0-5][0-9]$/.exec(String(v || ""));
+      return m ? m[0] : null;
+    };
+    const qh = input.quietHours && typeof input.quietHours === "object" ? input.quietHours : {};
+    d.quietHours = { start: hhmm(qh.start), end: hhmm(qh.end) };
+    return d;
+  }
+  __name(sanitizeNotifyPrefs, "sanitizeNotifyPrefs");
+  __name2(sanitizeNotifyPrefs, "sanitizeNotifyPrefs");
+  function sanitizeProfileSettings(input) {
+    const d = { displayName: "", avatar: null };
+    if (!input || typeof input !== "object") return d;
+    d.displayName = String(input.displayName || "").trim().slice(0, 40);
+    return d;
+  }
+  __name(sanitizeProfileSettings, "sanitizeProfileSettings");
+  __name2(sanitizeProfileSettings, "sanitizeProfileSettings");
     if (url.pathname === "/api/convos" && request.method === "GET") {
       if (!convosAuthed) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
       }
       const index = await loadConvoIndex();
-      return new Response(JSON.stringify(index.map((c) => ({ id: c.id, title: c.title, updatedAt: c.updatedAt, count: c.count || 0 }))), {
+      const listProfile = await loadUserProfile();
+      const listPins = (listProfile.pins && listProfile.pins.chats) || {};
+      return new Response(JSON.stringify(index.map((c) => ({ id: c.id, title: c.title, updatedAt: c.updatedAt, count: c.count || 0, pinned: !!listPins[c.id] }))), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
       });
     }
@@ -14669,6 +14934,26 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
         if (!message || !reply) {
           return new Response(JSON.stringify({ error: "Empty turn." }), { status: 400, headers: { "Content-Type": "application/json" } });
         }
+        let turnPick = null;
+        try {
+          const rawPick = body.pick;
+          if (rawPick && typeof rawPick === "object") {
+            const matchup = String(rawPick.matchup || "").slice(0, 200);
+            const winner = String(rawPick.winner || "").slice(0, 120);
+            const confidence = Number(rawPick.confidence);
+            if (matchup && winner && Number.isFinite(confidence)) {
+              turnPick = {
+                matchup,
+                winner,
+                confidence,
+                league: String(rawPick.league || "").slice(0, 40),
+                eventDate: String(rawPick.eventDate || rawPick.placedDate || "").slice(0, 40)
+              };
+            }
+          }
+        } catch (err) {
+          turnPick = null;
+        }
         let id = String(body.convoId || "");
         if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) id = crypto.randomUUID();
         let convo = null;
@@ -14679,7 +14964,9 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
         if (!convo || convo.id !== id) {
           convo = { id, title: message.slice(0, 60), createdAt: Date.now(), turns: [] };
         }
-        convo.turns.push({ user: message, reply, thinking, at: Date.now() });
+        const newTurn = { user: message, reply, thinking, at: Date.now() };
+        if (turnPick) newTurn.pick = turnPick;
+        convo.turns.push(newTurn);
         if (convo.turns.length > 100) convo.turns = convo.turns.slice(-100);
         convo.updatedAt = Date.now();
         await convosKv.put(convoKeyFor(id), JSON.stringify(convo), { expirationTtl: 7776e3 });
@@ -14707,6 +14994,10 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
         await convosKv.delete(convoKeyFor(id));
         const index = (await loadConvoIndex()).filter((c) => c.id !== id);
         await convosKv.put(`convos:${convosNs}:index`, JSON.stringify(index), { expirationTtl: 7776e3 });
+        try {
+          await saveUserProfile(prunePinsForConvo(await loadUserProfile(), id));
+        } catch (err) {
+        }
         return new Response(JSON.stringify({ ok: true }), {
           headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
         });
@@ -14720,6 +15011,205 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
         return new Response(JSON.stringify({ error: "Unknown chat." }), { status: 404, headers: { "Content-Type": "application/json" } });
       }
       return new Response(JSON.stringify(convo), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
+    if (url.pathname === "/api/pins" && request.method === "GET") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      const profile = await loadUserProfile();
+      const index = await loadConvoIndex();
+      const byId = {};
+      for (const c of index) byId[c.id] = c;
+      const chats = Object.keys((profile.pins && profile.pins.chats) || {})
+        .filter((id) => byId[id])
+        .map((id) => ({ id, title: byId[id].title, pinnedAt: profile.pins.chats[id].pinnedAt || 0 }))
+        .sort((a, b) => b.pinnedAt - a.pinnedAt);
+      const picks = Object.keys((profile.pins && profile.pins.picks) || {})
+        .map((key) => ({ key, ...profile.pins.picks[key] }))
+        .sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
+      return new Response(JSON.stringify({ chats, picks }), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
+    if (url.pathname === "/api/pins" && request.method === "POST") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      try {
+        const body = await request.json();
+        const action = String(body.action || "");
+        const kind = String(body.kind || "");
+        if ((action !== "pin" && action !== "unpin") || (kind !== "chat" && kind !== "pick")) {
+          return new Response(JSON.stringify({ error: "Bad pin request." }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
+        const profile = await loadUserProfile();
+        let result = { ok: false, error: "Bad pin request." };
+        if (kind === "chat") {
+          const id = String(body.id || "");
+          if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) {
+            return new Response(JSON.stringify({ error: "Unknown chat." }), { status: 404, headers: { "Content-Type": "application/json" } });
+          }
+          if (action === "pin") {
+            const index = await loadConvoIndex();
+            const found = index.find((c) => c.id === id);
+            if (!found) {
+              return new Response(JSON.stringify({ error: "Unknown chat." }), { status: 404, headers: { "Content-Type": "application/json" } });
+            }
+            result = pinChatPin(profile, id, found.title);
+          } else {
+            result = unpinChatPin(profile, id);
+          }
+        } else {
+          const entry = body.entry || {};
+          const convoId = String(entry.convoId || body.convoId || "");
+          const at = Number(entry.at != null ? entry.at : body.at);
+          if (!/^[A-Za-z0-9-]{1,64}$/.test(convoId) || !Number.isFinite(at) || at <= 0) {
+            return new Response(JSON.stringify({ error: "Bad pick." }), { status: 400, headers: { "Content-Type": "application/json" } });
+          }
+          if (action === "pin") {
+            result = pinPickPin(profile, pickPinKey(convoId, at), { ...entry, at });
+          } else {
+            result = unpinPickPin(profile, pickPinKey(convoId, at));
+          }
+        }
+        if (!result.ok) {
+          return new Response(JSON.stringify({ error: result.error || "Could not save pin." }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
+        await saveUserProfile(profile);
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: "Could not save pin." }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
+    if (url.pathname === "/api/profile" && request.method === "GET") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      const profile = await loadUserProfile();
+      const avatar = profile.settings && profile.settings.avatar ? profile.settings.avatar : null;
+      return new Response(JSON.stringify({
+        notify: sanitizeNotifyPrefs(profile.notify),
+        settings: {
+          displayName: (profile.settings && profile.settings.displayName) || "",
+          avatar: avatar ? { contentType: avatar.contentType || "", size: avatar.size || 0, updatedAt: avatar.updatedAt || 0 } : null
+        },
+        avatars: !!avatarBucket(env)
+      }), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
+    if (url.pathname === "/api/profile" && request.method === "POST") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      try {
+        const body = await request.json();
+        const profile = await loadUserProfile();
+        if (body.notify !== undefined) profile.notify = sanitizeNotifyPrefs(body.notify);
+        if (body.settings !== undefined) {
+          const clean = sanitizeProfileSettings(body.settings);
+          const prevAvatar = profile.settings && profile.settings.avatar ? profile.settings.avatar : null;
+          profile.settings = { displayName: clean.displayName, avatar: prevAvatar };
+        }
+        await saveUserProfile(profile);
+        return new Response(JSON.stringify({
+          ok: true,
+          notify: sanitizeNotifyPrefs(profile.notify),
+          settings: {
+            displayName: (profile.settings && profile.settings.displayName) || "",
+            avatar: profile.settings && profile.settings.avatar ? { contentType: profile.settings.avatar.contentType || "", size: profile.settings.avatar.size || 0, updatedAt: profile.settings.avatar.updatedAt || 0 } : null
+          }
+        }), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: "Could not save profile." }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
+    if (url.pathname === "/api/profile/avatar" && request.method === "POST") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      const bucket = avatarBucket(env);
+      if (!bucket) {
+        return new Response(JSON.stringify({ error: "Avatar uploads are not enabled yet." }), { status: 503, headers: { "Content-Type": "application/json" } });
+      }
+      try {
+        const form = await request.formData();
+        const file = form.get("avatar");
+        if (!file || typeof file.arrayBuffer !== "function") {
+          return new Response(JSON.stringify({ error: "No image uploaded." }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
+        const declared = String(file.type || "");
+        const buf = new Uint8Array(await file.arrayBuffer());
+        if (!buf.length || buf.length > MAX_AVATAR_BYTES) {
+          return new Response(JSON.stringify({ error: "Image must be under 2 MB." }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
+        const sniffed = sniffAvatarMime(buf);
+        if (!sniffed || !AVATAR_MIMES[sniffed] || (declared && declared !== sniffed)) {
+          return new Response(JSON.stringify({ error: "JPEG, PNG, WebP, or GIF only." }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
+        const dims = parseImageDimensions(buf, sniffed);
+        if (!dims || !Number.isFinite(dims.w) || !Number.isFinite(dims.h) || dims.w < 1 || dims.h < 1 || dims.w > MAX_AVATAR_DIM || dims.h > MAX_AVATAR_DIM) {
+          return new Response(JSON.stringify({ error: "Unreadable image." }), { status: 400, headers: { "Content-Type": "application/json" } });
+        }
+        const profile = await loadUserProfile();
+        const prev = profile.settings && profile.settings.avatar ? profile.settings.avatar.key : null;
+        const key = `avatars/${convosNs}/${crypto.randomUUID()}.${AVATAR_MIMES[sniffed]}`;
+        await bucket.put(key, buf, { httpMetadata: { contentType: sniffed } });
+        if (prev && prev !== key) {
+          try { await bucket.delete(prev); } catch (err) {}
+        }
+        profile.settings = profile.settings && typeof profile.settings === "object" ? profile.settings : {};
+        profile.settings.avatar = { key, contentType: sniffed, size: buf.length, updatedAt: Date.now() };
+        await saveUserProfile(profile);
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ error: "Could not save avatar." }), { status: 500, headers: { "Content-Type": "application/json" } });
+      }
+    }
+    if (url.pathname === "/api/profile/avatar" && request.method === "GET") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      const bucket = avatarBucket(env);
+      const profile = await loadUserProfile();
+      const meta = profile.settings && profile.settings.avatar ? profile.settings.avatar : null;
+      if (!bucket || !meta || !meta.key) {
+        return new Response(JSON.stringify({ error: "No avatar." }), { status: 404, headers: { "Content-Type": "application/json" } });
+      }
+      const obj = await bucket.get(meta.key);
+      if (!obj) {
+        return new Response(JSON.stringify({ error: "No avatar." }), { status: 404, headers: { "Content-Type": "application/json" } });
+      }
+      return new Response(obj.body, {
+        headers: {
+          "Content-Type": meta.contentType || "application/octet-stream",
+          "Cache-Control": "private, max-age=3600",
+          "ETag": obj.etag || ""
+        }
+      });
+    }
+    if (url.pathname === "/api/profile/avatar" && request.method === "DELETE") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      const bucket = avatarBucket(env);
+      const profile = await loadUserProfile();
+      const meta = profile.settings && profile.settings.avatar ? profile.settings.avatar : null;
+      if (bucket && meta && meta.key) {
+        try { await bucket.delete(meta.key); } catch (err) {}
+      }
+      profile.settings = profile.settings && typeof profile.settings === "object" ? profile.settings : {};
+      profile.settings.avatar = null;
+      await saveUserProfile(profile);
+      return new Response(JSON.stringify({ ok: true }), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
       });
     }
@@ -16019,6 +16509,163 @@ ${shareMetaTags()}
     padding: 24px;
   }
   .disclaimer-gate.hidden { display: none; }
+  .profile-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(10,14,26,0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .profile-card {
+    max-width: 460px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #121212;
+    border: 1px solid #2A2A2A;
+    border-radius: 14px;
+    padding: 24px;
+    color: #d8dce3;
+  }
+  .profile-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .profile-title {
+    font-size: 17px;
+    font-weight: 700;
+    flex: 1;
+  }
+  .profile-close {
+    background: none;
+    border: none;
+    color: #d8dce3;
+    font-size: 22px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .profile-section {
+    font-size: 12px;
+    font-weight: 700;
+    color: #D4AF37;
+    margin: 18px 0 8px;
+  }
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .profile-row label { flex: 1; }
+  .profile-card input[type="text"],
+  .profile-card input[type="number"],
+  .profile-card input[type="time"] {
+    background: #1c1c1c;
+    border: 1px solid #2A2A2A;
+    border-radius: 8px;
+    color: #f0f2f5;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .profile-card input[type="number"] { width: 76px; }
+  .profile-leagues {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    margin-bottom: 6px;
+  }
+  .profile-leagues label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #2A2A2A;
+  }
+  .profile-avatar-fallback {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #2A2A2A;
+    color: #D4AF37;
+    font-size: 28px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .profile-note {
+    font-size: 12px;
+    color: #8a8f98;
+    margin: 6px 0 0;
+  }
+  .profile-status {
+    font-size: 13px;
+    min-height: 20px;
+    margin: 10px 0 0;
+  }
+  .profile-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .profile-save {
+    flex: 1;
+    background: #D4AF37;
+    border: none;
+    border-radius: 8px;
+    color: #1A082C;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .profile-ghost {
+    background: none;
+    border: 1px solid #2A2A2A;
+    border-radius: 8px;
+    color: #d8dce3;
+    font-size: 13px;
+    padding: 10px 14px;
+    cursor: pointer;
+  }
+  .profile-ghost:disabled { opacity: 0.45; cursor: default; }
+  #profile-btn {
+    background: none;
+    border: 1px solid #2A2A2A;
+    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #profile-btn svg { fill: #d8dce3; }
+  #profile-btn:hover { border-color: #D4AF37; }
+  .convo-section {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8a8f98;
+    padding: 10px 12px 4px;
+    list-style: none;
+  }
+  .convo-item .pin {
+    background: none;
+    border: none;
+    color: #8a8f98;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .convo-item .pin.on { color: #D4AF37; }
+  .msg-action-btn.pinned { color: #D4AF37; }
   .disclaimer-card {
     max-width: 420px;
     width: 100%;
@@ -17122,6 +17769,11 @@ ${shareMetaTags()}
         <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-4.5-5.8V4.5a1.5 1.5 0 0 0-3 0v.7A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z" />
       </svg>
     </button>
+    <button id="profile-btn" onclick="openProfileModal()" title="Profile and settings" aria-label="Profile">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z" />
+      </svg>
+    </button>
     <button class="nav-toggle" type="button" onclick="toggleNavMenu(event)" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
 </aside>
@@ -17549,12 +18201,19 @@ ${shareMetaTags()}
     }
     return path;
   }
-  async function saveConvoTurn(userText, aiReply, thinking) {
+  async function saveConvoTurn(userText, aiReply, thinking, pick) {
     try {
+      let turnPick = null;
+      try {
+        if (pick && typeof pick === "object" && pick.matchup && pick.winner) {
+          turnPick = { matchup: String(pick.matchup).slice(0, 200), winner: String(pick.winner).slice(0, 120), confidence: Number(pick.confidence), league: String(pick.league || "").slice(0, 40), eventDate: String(pick.eventDate || pick.placedDate || "").slice(0, 40) };
+          if (!Number.isFinite(turnPick.confidence)) turnPick = null;
+        }
+      } catch (err) { turnPick = null; }
       const res = await fetch(convosUrl('/api/convos/save'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ convoId, message: userText, reply: aiReply, thinking: String(thinking || "").slice(0, 8e3) })
+        body: JSON.stringify({ convoId, message: userText, reply: aiReply, thinking: String(thinking || "").slice(0, 8e3), pick: turnPick })
       });
       if (res.ok) {
         const data = await res.json();
@@ -17601,6 +18260,205 @@ ${shareMetaTags()}
     const d = document.getElementById('chats-drawer');
     if (d.classList.contains('open')) closeChatsDrawer(); else openChatsDrawer();
   }
+  var pinsCache = { chats: {}, picks: {} };
+  async function loadPins() {
+    try {
+      const res = await fetch(convosUrl('/api/pins'));
+      if (!res.ok) return pinsCache;
+      const data = await res.json();
+      const chats = {};
+      (data.chats || []).forEach((c) => { chats[c.id] = true; });
+      const picks = {};
+      (data.picks || []).forEach((p) => { if (p.key) picks[p.key] = true; });
+      pinsCache = { chats, picks };
+    } catch (err) {}
+    return pinsCache;
+  }
+  async function toggleChatPin(id, pinned) {
+    try {
+      await fetch(convosUrl('/api/pins'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: pinned ? 'unpin' : 'pin', kind: 'chat', id })
+      });
+    } catch (err) {}
+    loadConvoList();
+  }
+  async function togglePickPin(entry, pinned) {
+    try {
+      await fetch(convosUrl('/api/pins'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: pinned ? 'unpin' : 'pin', kind: 'pick', entry })
+      });
+    } catch (err) {}
+    await loadPins();
+  }
+  var PROFILE_LEAGUES = ['NFL', 'NCAAF', 'NBA', 'CBB', 'MLB', 'NHL', 'UFC', 'SOCCER', 'TENNIS', 'WTA', 'WNBA', 'GOLF'];
+  function profileEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function profileModalHtml(data) {
+    const notify = (data && data.notify) || {};
+    const settings = (data && data.settings) || {};
+    const avatars = !!(data && data.avatars);
+    const leagues = (notify && notify.leagues) || {};
+    const minConf = (notify && notify.minConfidence != null) ? notify.minConfidence : 60;
+    const qh = (notify && notify.quietHours) || {};
+    const stored = Object.keys(leagues);
+    const all = PROFILE_LEAGUES.slice();
+    stored.forEach((l) => { if (all.indexOf(l) < 0) all.push(l); });
+    const boxes = all.map((l) => {
+      const on = leagues[l] === true ? ' checked' : '';
+      return '<label><input type="checkbox" data-league="' + profileEsc(l) + '"' + on + '> ' + profileEsc(l) + '</label>';
+    }).join('');
+    const initial = String((settings.displayName || '')).trim().slice(0, 1).toUpperCase() || '?';
+    const avatarBlock = settings.avatar
+      ? '<img class="profile-avatar" id="pf-avatar-img" src="/api/profile/avatar?ts=' + Date.now() + '" alt="Profile picture">'
+      : '<div class="profile-avatar-fallback" id="pf-avatar-img">' + profileEsc(initial) + '</div>';
+    const uploadBlock = avatars
+      ? '<div class="profile-row"><input type="file" id="pf-avatar-file" accept="image/jpeg,image/png,image/webp,image/gif"><button class="profile-ghost" id="pf-avatar-upload" type="button">Upload</button>' + (settings.avatar ? '<button class="profile-ghost" id="pf-avatar-remove" type="button">Remove</button>' : '') + '</div><p class="profile-note">JPEG, PNG, WebP or GIF, under 2 MB. Resized to 512px before upload.</p>'
+      : '<p class="profile-note">Avatar uploads are not enabled yet — everything else on this page works.</p>';
+    return '<div class="profile-card" role="dialog" aria-label="Profile and settings">'
+      + '<div class="profile-head"><span class="profile-title">Profile</span><button class="profile-close" id="pf-close" type="button" aria-label="Close">\u00D7</button></div>'
+      + '<div class="profile-section">Picture and name</div>'
+      + '<div class="profile-row">' + avatarBlock + '</div>'
+      + uploadBlock
+      + '<div class="profile-row"><label for="pf-name">Display name</label><input type="text" id="pf-name" maxlength="40" value="' + profileEsc(settings.displayName || '') + '"></div>'
+      + '<div class="profile-section">Notifications</div>'
+      + '<div class="profile-row"><label for="pf-nEnabled">Enable notifications</label><input type="checkbox" id="pf-nEnabled"' + (notify.enabled === true ? ' checked' : '') + '></div>'
+      + '<div class="profile-section">Leagues</div>'
+      + '<div class="profile-leagues">' + boxes + '</div>'
+      + '<div class="profile-row"><label for="pf-minConf">Only picks at or above</label><input type="number" id="pf-minConf" min="50" max="100" value="' + profileEsc(minConf) + '"><span>%</span></div>'
+      + '<div class="profile-section">Quiet hours</div>'
+      + '<div class="profile-row"><label for="pf-qStart">From</label><input type="time" id="pf-qStart" value="' + profileEsc(qh.start || '') + '"><label for="pf-qEnd">To</label><input type="time" id="pf-qEnd" value="' + profileEsc(qh.end || '') + '"></div>'
+      + '<div class="profile-status" id="pf-status"></div>'
+      + '<div class="profile-actions"><button class="profile-save" id="pf-save" type="button">Save</button></div>'
+      + '</div>';
+  }
+  function closeProfileModal() {
+    try {
+      const g = document.getElementById('profile-gate');
+      if (g) g.remove();
+    } catch (err) {}
+  }
+  async function openProfileModal() {
+    try {
+      const res = await fetch(convosUrl('/api/profile'));
+      if (!res.ok) return;
+      const data = await res.json();
+      closeProfileModal();
+      const gate = document.createElement('div');
+      gate.className = 'profile-gate';
+      gate.id = 'profile-gate';
+      gate.innerHTML = profileModalHtml(data);
+      gate.onclick = (ev) => { if (ev.target === gate) closeProfileModal(); };
+      document.body.appendChild(gate);
+      wireProfileModal(gate, data);
+    } catch (err) {}
+  }
+  function profileStatus(msg) {
+    try {
+      const s = document.getElementById('pf-status');
+      if (s) s.textContent = msg;
+    } catch (err) {}
+  }
+  function wireProfileModal(gate, data) {
+    try { gate.querySelector('#pf-close').onclick = () => closeProfileModal(); } catch (err) {}
+    try {
+      gate.querySelector('#pf-save').onclick = async () => {
+        const leagues = {};
+        gate.querySelectorAll('[data-league]').forEach((box) => { leagues[box.getAttribute('data-league')] = box.checked === true; });
+        const body = {
+          notify: {
+            enabled: gate.querySelector('#pf-nEnabled').checked === true,
+            leagues,
+            minConfidence: Number(gate.querySelector('#pf-minConf').value),
+            quietHours: { start: gate.querySelector('#pf-qStart').value || null, end: gate.querySelector('#pf-qEnd').value || null }
+          },
+          settings: { displayName: gate.querySelector('#pf-name').value || '' }
+        };
+        profileStatus('Saving...');
+        try {
+          const res = await fetch(convosUrl('/api/profile'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          profileStatus(res.ok ? 'Saved.' : 'Could not save.');
+        } catch (err) { profileStatus('Could not save.'); }
+      };
+    } catch (err) {}
+    const fileInput = gate.querySelector('#pf-avatar-file');
+    if (fileInput) {
+      fileInput.onchange = async () => {
+        try {
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          const down = await downscaleAvatar(f);
+          if (!down) { profileStatus('Unreadable image.'); return; }
+          const url = URL.createObjectURL(down);
+          const old = gate.querySelector('#pf-avatar-img');
+          const img = document.createElement('img');
+          img.className = 'profile-avatar';
+          img.id = 'pf-avatar-img';
+          img.src = url;
+          img.alt = 'Profile picture preview';
+          if (old) old.replaceWith(img);
+          gate._avatarBlob = down;
+          profileStatus('Preview ready — press Upload.');
+        } catch (err) { profileStatus('Unreadable image.'); }
+      };
+      const upBtn = gate.querySelector('#pf-avatar-upload');
+      if (upBtn) {
+        upBtn.onclick = async () => {
+          const blob = gate._avatarBlob || (fileInput.files && fileInput.files[0]);
+          if (!blob) { profileStatus('Choose an image first.'); return; }
+          profileStatus('Uploading...');
+          try {
+            const form = new FormData();
+            form.append('avatar', blob, 'avatar.jpg');
+            const res = await fetch(convosUrl('/api/profile/avatar'), { method: 'POST', body: form });
+            const out = await res.json().catch(() => ({}));
+            if (res.ok && out && out.ok) {
+              profileStatus('Avatar saved.');
+              gate._avatarBlob = null;
+              openProfileModal();
+            } else {
+              profileStatus((out && out.error) || 'Upload failed.');
+            }
+          } catch (err) { profileStatus('Upload failed.'); }
+        };
+      }
+      const rmBtn = gate.querySelector('#pf-avatar-remove');
+      if (rmBtn) {
+        rmBtn.onclick = async () => {
+          try {
+            await fetch(convosUrl('/api/profile/avatar'), { method: 'DELETE' });
+            openProfileModal();
+          } catch (err) {}
+        };
+      }
+    }
+  }
+  async function downscaleAvatar(file) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const max = 512;
+      const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+      if (bitmap.close) bitmap.close();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      return blob;
+    } catch (err) {
+      return null;
+    }
+  }
   async function loadConvoList() {
     try {
       const res = await fetch(convosUrl('/api/convos'));
@@ -17627,15 +18485,26 @@ ${shareMetaTags()}
         ul.appendChild(li);
         return convos;
       }
-      convos.forEach((c) => {
+      const pinnedChats = convos.filter((c) => c.pinned);
+      const otherChats = convos.filter((c) => !c.pinned);
+      const renderConvoRow = (c) => {
         const li = document.createElement('li');
-        li.className = 'convo-item' + (c.id === convoId ? ' active' : '');
+        li.className = 'convo-item' + (c.id === convoId ? ' active' : '') + (c.pinned ? ' pinned' : '');
         const t = document.createElement('span');
         t.className = 't';
         t.textContent = c.title || 'Untitled chat';
         const d = document.createElement('span');
         d.className = 'd';
         try { d.textContent = new Date(c.updatedAt).toLocaleDateString(); } catch (err) { d.textContent = ''; }
+        const p = document.createElement('button');
+        p.className = 'pin' + (c.pinned ? ' on' : '');
+        p.type = 'button';
+        p.setAttribute('aria-label', c.pinned ? 'Unpin chat' : 'Pin chat');
+        p.textContent = c.pinned ? '\u2605' : '\u2606';
+        p.onclick = async (ev) => {
+          ev.stopPropagation();
+          await toggleChatPin(c.id, c.pinned);
+        };
         const x = document.createElement('button');
         x.className = 'x';
         x.type = 'button';
@@ -17647,10 +18516,24 @@ ${shareMetaTags()}
           if (convoId === c.id) startNewChat(false);
           loadConvoList();
         };
-        li.appendChild(t); li.appendChild(d); li.appendChild(x);
+        li.appendChild(t); li.appendChild(d); li.appendChild(p); li.appendChild(x);
         li.onclick = () => openConvo(c.id);
         ul.appendChild(li);
-      });
+      };
+      const renderSection = (label) => {
+        const h = document.createElement('li');
+        h.className = 'convo-section';
+        h.textContent = label;
+        ul.appendChild(h);
+      };
+      if (pinnedChats.length) {
+        renderSection('Pinned');
+        pinnedChats.forEach(renderConvoRow);
+      }
+      if (otherChats.length) {
+        if (pinnedChats.length) renderSection('All chats');
+        otherChats.forEach(renderConvoRow);
+      }
       return convos;
     } catch (err) { return []; }
   }
@@ -17699,9 +18582,10 @@ ${shareMetaTags()}
       if (!res.ok) return;
       const convo = await res.json();
       convoId = convo.id;
+      await loadPins();
       conversationHistory = (convo.turns || []).slice(-6).map((t) => ({ user: t.user, reply: t.reply, thinking: t.thinking || '' }));
       clearMessages();
-      (convo.turns || []).forEach((t) => { addMsg('user', t.user); if (t.thinking) renderReasoning(t.thinking); const div = addMsg('ai', t.reply); if (div && typeof addMessageActions === 'function') addMessageActions(div, t.reply, t.user, t.provider || t.model || null); });
+      (convo.turns || []).forEach((t) => { addMsg('user', t.user); if (t.thinking) renderReasoning(t.thinking); const div = addMsg('ai', t.reply); if (div && typeof addMessageActions === 'function') { let pinCtx = null; try { if (t.pick && t.at && convo && convo.id) { const key = convo.id + ':' + t.at; pinCtx = { key, pinned: !!(pinsCache.picks && pinsCache.picks[key]), entry: { convoId: convo.id, at: t.at, matchup: t.pick.matchup, winner: t.pick.winner, confidence: t.pick.confidence, league: t.pick.league, eventDate: t.pick.eventDate } }; } } catch (err) { pinCtx = null; } addMessageActions(div, t.reply, t.user, t.provider || t.model || null, pinCtx); } });
       closeChatsDrawer();
       loadConvoList();
     } catch (err) {}
@@ -17897,7 +18781,7 @@ ${shareMetaTags()}
     return null;
   }
 
-  function addMessageActions(div, text, userQuestion, provider) {
+  function addMessageActions(div, text, userQuestion, provider, pinCtx) {
     const row = document.createElement('div');
     row.className = 'msg-actions';
     row.innerHTML = \`
@@ -17921,6 +18805,21 @@ ${shareMetaTags()}
       </button>
     \`;
     div.appendChild(row);
+
+    if (pinCtx && pinCtx.key && pinCtx.entry) {
+      const pinBtn = document.createElement('button');
+      pinBtn.className = 'msg-action-btn' + (pinCtx.pinned ? ' pinned' : '');
+      pinBtn.setAttribute('data-action', 'pin');
+      pinBtn.title = pinCtx.pinned ? 'Unpin pick' : 'Pin pick';
+      pinBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 7 3 3v2H5v-2l3-3z"/><path d="M12 16v5"/></svg>';
+      pinBtn.onclick = async () => {
+        await togglePickPin(pinCtx.entry, pinCtx.pinned);
+        pinCtx.pinned = !pinCtx.pinned;
+        pinBtn.classList.toggle('pinned', pinCtx.pinned);
+        pinBtn.title = pinCtx.pinned ? 'Unpin pick' : 'Pin pick';
+      };
+      row.appendChild(pinBtn);
+    }
 
     const copyBtn = row.querySelector('[data-action="copy"]');
     copyBtn.onclick = () => {
@@ -18344,7 +19243,7 @@ ${shareMetaTags()}
       if (!data.paywall && data.reply) {
         conversationHistory.push({ user: text, reply: data.reply, thinking: data.thinking || '' });
         if (conversationHistory.length > 6) conversationHistory = conversationHistory.slice(-6);
-        saveConvoTurn(text, data.reply, data.thinking);
+        saveConvoTurn(text, data.reply, data.thinking, data.pick);
       }
       if (data.spinsLeft != null) updateSpins(data.spinsLeft);
     } catch (err) {

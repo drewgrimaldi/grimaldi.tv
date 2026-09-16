@@ -1,5 +1,13 @@
 # ai worker (pulled from Cloudflare)
 
+## Deployed 2026-09-16 as version `d8dc8873`: user profiles (notify prefs, settings, avatars)
+
+KV profile record becomes a full user profile: notification prefs (master toggle, per-league toggles, 50-100 min confidence, quiet hours) plus settings with display name and R2-backed avatar. New drawer profile UI with prefs form and picture upload (client 512px downscale; server MIME magic check, 2 MB cap, header dimension parsing). Degrades gracefully until R2 enabled. New `tests/profile.test.js` 55/55, full suite 364/364. Prefs only, no sending logic.
+
+## Deployed 2026-09-16 as version `af8ef71e`: pin chats and picks
+
+Chat history now pins entire chats and individual games/picks, freely combined. Per-user KV profile record (profile:<user-or-guest-ns>) with reserved notify/settings sections for later features; no notification logic. Turn picks persist at save time; pinned chats get their own history section with toggles, saved pick rows carry a pin button, deleting a chat prunes its pins. Caps: 100 chat pins, 200 pick pins. New `tests/pins.test.js` 49/49, full suite 309/309.
+
 ## Deployed 2026-09-15 as version `c13de2ed`: tennis coin flips stand, capped at 3 a day
 
 Genuinely even tennis (model calls 50/50, or sim split within 2 points)
