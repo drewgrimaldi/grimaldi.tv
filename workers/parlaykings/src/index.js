@@ -18554,8 +18554,10 @@ ${sportsbookDrawerHtml()}
 <div class="disclaimer-gate hidden" id="disclaimer-gate">
   <div class="disclaimer-card">
     <img src="data:image/jpeg;base64,${FAVICON_BASE64}" alt="Parlay Kings" class="disclaimer-icon">
-    <p class="disclaimer-text">This site is not gambling advice. It is a simulation of specific sporting events in the most realistic way possible. Please use responsibly.</p>
-    <p class="disclaimer-text">Give responses a thumbs up if you love a prediction and a thumbs down if there is something wrong.</p>
+    <p class="disclaimer-text">ParlayKings.net is not a gambling site. This is not gambling advice. This site is dedicated to providing the most realistic simulation of sporting events.</p>
+    <p class="disclaimer-text">If you love a prediction give it a thumbs up. If you hate a prediction or something went wrong give it a thumbs down.</p>
+    <p class="disclaimer-text">Click &ldquo;Add to Homescreen&rdquo; to get notifications and best experience. Enjoy.</p>
+    <p class="disclaimer-text">&mdash; ParlayKings Team</p>
     <button class="disclaimer-btn" onclick="dismissDisclaimerGate()">I Understand &mdash; Continue</button>
   </div>
 </div>
