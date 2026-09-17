@@ -71,7 +71,12 @@ function count(hay, needle) { return hay.split(needle).length - 1; }
   eq(html.includes('1-800-GAMBLER'), true, 'drawer carries responsible-gambling helpline');
   eq(html.includes('id="books-backdrop"'), true, 'drawer has a backdrop');
   eq(html.includes('hidden></div>') || html.includes('hidden'), true, 'backdrop starts hidden');
-  eq(src.includes('translateX(105%)'), true, 'drawer starts off-canvas right');
+  eq(src.includes('translate(110%, -50%)'), true, 'drawer starts off-canvas right');
+  eq(src.includes('width: min(250px'), true, 'drawer is narrow, not full-screen');
+  eq(src.includes('max-height: min(72vh'), true, 'drawer is a compact card');
+  eq(html.includes('>Sportsbooks<'), false, 'no visible Sportsbooks word');
+  eq(html.includes('books-title'), false, 'no title element remains');
+  eq(html.includes('onclick="closeBooksDrawer()"'), true, 'backdrop click closes the drawer');
 
   // Right-edge tab trigger, middle of the page.
   eq(html.includes('books-tab'), true, 'drawer ships a right-edge tab');

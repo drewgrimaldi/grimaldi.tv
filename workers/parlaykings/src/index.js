@@ -1005,7 +1005,7 @@ function sportsbookDrawerHtml() {
   return '<button class="books-tab" type="button" aria-label="Sportsbooks" title="Sportsbooks" onclick="toggleBooksDrawer(event)">BOOKS</button>'
     + '<div class="books-backdrop" id="books-backdrop" onclick="closeBooksDrawer()" hidden></div>'
     + '<aside class="books-drawer" id="books-drawer" aria-label="Sportsbooks">'
-    + '<div class="books-head"><span class="books-title">Sportsbooks</span><button class="books-close" type="button" onclick="closeBooksDrawer()" aria-label="Close sportsbooks">&times;</button></div>'
+    + '<div class="books-head"><button class="books-close" type="button" onclick="closeBooksDrawer()" aria-label="Close">&times;</button></div>'
     + '<div class="books-sub">Your books, one tap away.</div>'
     + '<nav class="books-list">' + rows + '</nav>'
     + '<div class="books-rg">21+ only. Gambling problem? Call or text <a href="tel:18004262537">1-800-GAMBLER</a>.</div>'
@@ -17370,9 +17370,9 @@ ${shareMetaTags()}
   body.books-open .books-tab { display: none; }
   .books-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 399; }
   .books-backdrop[hidden] { display: none; }
-  .books-drawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(340px, 88vw); background: #1A082C; border-left: 1px solid rgba(212,175,55,0.35); z-index: 400; transform: translateX(105%); transition: transform 0.25s ease; display: flex; flex-direction: column; }
-  body.books-open .books-drawer { transform: none; }
-  .books-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; background: rgba(212, 175, 55, 0.06); }
+  .books-drawer { position: fixed; top: 50%; right: 12px; bottom: auto; width: min(250px, 72vw); max-height: min(72vh, 540px); background: #1A082C; border: 1px solid rgba(212,175,55,0.35); border-radius: 14px; z-index: 400; transform: translate(110%, -50%); transition: transform 0.25s ease; display: flex; flex-direction: column; overflow: hidden; }
+  body.books-open .books-drawer { transform: translate(0, -50%); }
+  .books-head { display: flex; align-items: center; justify-content: flex-end; padding: 10px 12px 6px; background: rgba(212, 175, 55, 0.06); }
   .books-title { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #F4D03F; }
   .books-close { background: none; border: 1px solid #2A2A2A; border-radius: 8px; color: #d8dce3; font-size: 16px; line-height: 1; width: 30px; height: 30px; cursor: pointer; }
   .books-sub { padding: 0 16px 10px; font-size: 12px; color: #8a8f98; }
