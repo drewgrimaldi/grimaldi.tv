@@ -1288,20 +1288,48 @@ __name22222222(flattenScheduleEvents, "flattenScheduleEvents");
 __name222222222(flattenScheduleEvents, "flattenScheduleEvents");
 __name2222222222(flattenScheduleEvents, "flattenScheduleEvents");
 __name22222222222(flattenScheduleEvents, "flattenScheduleEvents");
+function scoreboardDayStrs(startOffset, dayCount, base) {
+  const out = [];
+  const b = base ? new Date(base.getTime()) : new Date();
+  for (let d = 0; d < dayCount; d++) {
+    const dt = new Date(b.getTime());
+    dt.setDate(b.getDate() + startOffset + d);
+    out.push(new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(dt).replace(/-/g, ""));
+  }
+  return out;
+}
+async function fetchScoreboardWindow(path, dayStrs, env) {
+  const lists = await Promise.all(dayStrs.map(async (day) => {
+    try {
+      const res = await fetchEspnWithRetry("https://site.web.api.espn.com/apis/site/v2/sports/" + path + "/scoreboard?dates=" + day, {}, { env });
+      if (!res || !res.ok) return null;
+      const data = await res.json();
+      return Array.isArray(data.events) ? data.events : [];
+    } catch (err) { return null; }
+  }));
+  const seen = new Set();
+  const merged = [];
+  let okDays = 0;
+  for (const list of lists) {
+    if (list == null) continue;
+    okDays++;
+    for (const e of list) {
+      const id = e && e.id != null ? String(e.id) : "";
+      if (id) { if (seen.has(id)) continue; seen.add(id); }
+      merged.push(e);
+    }
+  }
+  return { events: merged, okDays };
+}
 async function getGameSchedule({ league, team } = {}, env = null) {
   try {
     const path = ESPN_LEAGUE_PATHS[normalizeLeague(league)];
     if (!path) return `No live schedule source configured for "${league}".`;
-    const todayStr = todayET().replace(/-/g, "");
-    const futureDate = /* @__PURE__ */ new Date();
-    futureDate.setDate(futureDate.getDate() + 45);
-    const futureStr = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(futureDate).replace(/-/g, "");
-    const datesParam = `${todayStr}-${futureStr}`;
-    const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${datesParam}`, {}, { env });
-    if (!res || !res.ok) return "Live schedule lookup is currently unavailable.";
-    const data = await res.json();
-    const events = flattenScheduleEvents(data.events || []);
-    if (events.length === 0) return `No games currently on ESPN's board for ${league}.`;
+    const dayStrs = scoreboardDayStrs(0, 8);
+    const board = await fetchScoreboardWindow(path, dayStrs, env);
+    if (board.okDays === 0) return "Live schedule lookup is currently unavailable.";
+    const events = flattenScheduleEvents(board.events);
+    if (events.length === 0) return "No games currently on ESPN's board for " + league + ".";
     const teamQuery = matchName((team || "").trim());
     const competitorNameHits = /* @__PURE__ */ __name22222222222((c, q) => {
       const teamName = matchName(c.team?.displayName || c.team?.name || c.team?.shortDisplayName || "");
@@ -1650,14 +1678,10 @@ __name2222222222(getStadiumIntelligence, "getStadiumIntelligence");
 __name22222222222(getStadiumIntelligence, "getStadiumIntelligence");
 async function getMLBProbablePitchers(teamA, teamB, eventDate, env = null) {
   try {
-    const todayStr = todayET().replace(/-/g, "");
-    const future = /* @__PURE__ */ new Date();
-    future.setDate(future.getDate() + 10);
-    const futureStr = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(future).replace(/-/g, "");
-    const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard?dates=${todayStr}-${futureStr}`, {}, { env });
-    if (!res || !res.ok) return null;
-    const data = await res.json();
-    const events = data.events || [];
+    const dayStrs = scoreboardDayStrs(0, 11);
+    const board = await fetchScoreboardWindow("baseball/mlb", dayStrs, env);
+    if (board.okDays === 0) return null;
+    const events = board.events;
     const qA = (teamA || "").toLowerCase().trim();
     const qB = (teamB || "").toLowerCase().trim();
     const nameHits = /* @__PURE__ */ __name22222222222((c, q) => {
@@ -1956,14 +1980,15 @@ __name2222222222(resolveEspnTeam, "resolveEspnTeam");
 __name22222222222(resolveEspnTeam, "resolveEspnTeam");
 async function findScoreboardEvent(sportPath, teamA, teamB, eventDate, env = null) {
   try {
-    const todayStr = todayET().replace(/-/g, "");
-    const future = /* @__PURE__ */ new Date();
-    future.setDate(future.getDate() + 45);
-    const futureStr = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(future).replace(/-/g, "");
-    const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/${sportPath}/scoreboard?dates=${todayStr}-${futureStr}`, {}, { env });
-    if (!res || !res.ok) return null;
-    const data = await res.json();
-    const events = data.events || [];
+    let dayStrs;
+    if (eventDate && /^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
+      dayStrs = scoreboardDayStrs(-1, 3, new Date(eventDate + "T12:00:00-04:00"));
+    } else {
+      dayStrs = scoreboardDayStrs(0, 14);
+    }
+    const board = await fetchScoreboardWindow(sportPath, dayStrs, env);
+    if (board.okDays === 0) return null;
+    const events = board.events;
     const qA = (teamA || "").toLowerCase().trim();
     const qB = (teamB || "").toLowerCase().trim();
     const nameHits = /* @__PURE__ */ __name22222222222((c, q) => {
@@ -2003,14 +2028,10 @@ __name2222222222(findScoreboardEvent, "findScoreboardEvent");
 __name22222222222(findScoreboardEvent, "findScoreboardEvent");
 async function fetchUFCFightRounds(fighterAName, fighterBName, env = null) {
   try {
-    const todayStr = todayET().replace(/-/g, "");
-    const future = /* @__PURE__ */ new Date();
-    future.setDate(future.getDate() + 45);
-    const futureStr = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(future).replace(/-/g, "");
-    const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=${todayStr}-${futureStr}`, {}, { env });
-    if (!res || !res.ok) return null;
-    const data = await res.json();
-    const events = data.events || [];
+    const dayStrs = scoreboardDayStrs(0, 21);
+    const board = await fetchScoreboardWindow("mma/ufc", dayStrs, env);
+    if (board.okDays === 0) return null;
+    const events = board.events;
     const qA = matchName((fighterAName || "").trim());
     const qB = matchName((fighterBName || "").trim());
     if (!qA || !qB) return null;
@@ -2104,13 +2125,10 @@ async function getRestDaysForSides(sportPath, teamA, teamB, eventDate, env = nul
     if (!sportPath) return null;
     const anchor = eventDate ? /* @__PURE__ */ new Date(`${eventDate}T18:00:00-04:00`) : /* @__PURE__ */ new Date();
     if (isNaN(anchor.getTime())) return null;
-    const start = new Date(anchor);
-    start.setUTCDate(start.getUTCDate() - 16);
-    const fmt = /* @__PURE__ */ __name22222222((d) => `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`, "fmt");
-    const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/${sportPath}/scoreboard?dates=${fmt(start)}-${fmt(anchor)}`, {}, { env });
-    if (!res || !res.ok) return null;
-    const data = await res.json();
-    const events = flattenScheduleEvents(data.events || []);
+    const dayStrs = scoreboardDayStrs(-16, 17, anchor);
+    const board = await fetchScoreboardWindow(sportPath, dayStrs, env);
+    if (board.okDays === 0) return null;
+    const events = flattenScheduleEvents(board.events);
     const lastDaysAgo = /* @__PURE__ */ __name22222222((teamQuery) => {
       const q = (teamQuery || "").toLowerCase().trim();
       if (!q) return null;
