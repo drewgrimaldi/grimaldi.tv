@@ -141,7 +141,7 @@ const U8 = (arr) => Uint8Array.from(arr);
   eq(footIn.includes('nav-toggle'), true, 'signed-in footer keeps the menu button');
   const footOut = chatsFootHtml(null);
   eq(footOut.includes('href="/login"'), true, 'guest footer keeps the Login link');
-  eq(footOut.includes('foot-left'), false, 'guest profile button stays with the right-side group');
+  eq(footOut.includes('id="profile-btn" class="foot-left"'), true, 'guest profile button parks bottom-left too');
   eq(footOut.includes('acct-in'), false, 'guest footer has no username chip either');
   eq(src.includes('#profile-btn svg { fill: #D4AF37; }'), true, 'profile button icon is gold');
   eq(src.includes('#profile-btn.foot-left'), true, 'left-side footer rule present');

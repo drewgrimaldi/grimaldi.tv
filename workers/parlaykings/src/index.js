@@ -1019,7 +1019,7 @@ function sportsbookDrawerHtml() {
 function chatsFootHtml(session) {
   const signedIn = !!(session && session.username);
   const login = signedIn ? '' : '<a class="acct-btn acct-out" href="/login">Login</a>';
-  const profileCls = signedIn ? ' class="foot-left"' : '';
+  const profileCls = ' class="foot-left"';
   return login
     + '<span class="foot-stack"><span class="foot-cap" id="notify-cap" onclick="toggleNotify()">Off</span>'
     + '<button id="notify-btn" onclick="toggleNotify()" title="Notify me when the answer is ready" aria-label="Notifications">'
@@ -19064,8 +19064,9 @@ ${sportsbookDrawerHtml()}
       return '<label><input type="checkbox" data-league="' + profileEsc(l) + '"' + on + '> ' + profileEsc(l) + '</label>';
     }).join('');
     const initial = String((settings.displayName || '')).trim().slice(0, 1).toUpperCase() || '?';
+    const avatarUrl = data.avatarUrl || ('/api/profile/avatar?ts=' + Date.now());
     const avatarBlock = settings.avatar
-      ? '<img class="profile-avatar" id="pf-avatar-img" src="/api/profile/avatar?ts=' + Date.now() + '" alt="Profile picture">'
+      ? '<img class="profile-avatar" id="pf-avatar-img" src="' + profileEsc(avatarUrl) + '" alt="Profile picture">'
       : '<div class="profile-avatar-fallback" id="pf-avatar-img">' + profileEsc(initial) + '</div>';
     const uploadBlock = avatars
       ? '<div class="profile-row"><input type="file" id="pf-avatar-file" accept="image/jpeg,image/png,image/webp,image/gif"><button class="profile-ghost" id="pf-avatar-upload" type="button">Upload</button>' + (settings.avatar ? '<button class="profile-ghost" id="pf-avatar-remove" type="button">Remove</button>' : '') + '</div><p class="profile-note">JPEG, PNG, WebP or GIF, under 2 MB. Resized to 512px before upload.</p>'
@@ -19098,6 +19099,12 @@ ${sportsbookDrawerHtml()}
       if (g) g.remove();
     } catch (err) {}
   }
+  function avatarImgUrl() {
+    try {
+      const base = convosUrl('/api/profile/avatar');
+      return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'ts=' + Date.now();
+    } catch (err) { return '/api/profile/avatar?ts=' + Date.now(); }
+  }
   async function refreshFootAvatar() {
     try {
       const btn = document.getElementById('profile-btn');
@@ -19108,7 +19115,7 @@ ${sportsbookDrawerHtml()}
       const data = await res.json();
       const has = !!(data && data.settings && data.settings.avatar);
       if (has) {
-        btn.innerHTML = '<img src="/api/profile/avatar?ts=' + Date.now() + '" alt="Profile picture">';
+        btn.innerHTML = '<img src="' + avatarImgUrl().replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="Profile picture">';
         btn.classList.add('has-avatar');
       } else if (btn.classList.contains('has-avatar')) {
         btn.classList.remove('has-avatar');
@@ -19121,6 +19128,7 @@ ${sportsbookDrawerHtml()}
       const res = await fetch(convosUrl('/api/profile'));
       if (!res.ok) return;
       const data = await res.json();
+      try { data.avatarUrl = avatarImgUrl(); } catch (e) {}
       closeProfileModal();
       const gate = document.createElement('div');
       gate.className = 'profile-gate';
@@ -19172,6 +19180,12 @@ ${sportsbookDrawerHtml()}
         try {
           const f = fileInput.files && fileInput.files[0];
           if (!f) return;
+          const fType = String((f.type || '')).toLowerCase();
+          const fName = String((f.name || '')).toLowerCase();
+          if (fType.indexOf('heic') >= 0 || fType.indexOf('heif') >= 0 || fName.endsWith('.heic') || fName.endsWith('.heif')) {
+            profileStatus('That photo is HEIC (iPhone default) — set Camera > Formats to Most Compatible, or pick a JPEG or PNG.');
+            return;
+          }
           const down = await downscaleAvatar(f);
           if (!down) { profileStatus('Unreadable image.'); return; }
           const url = URL.createObjectURL(down);
@@ -19221,8 +19235,27 @@ ${sportsbookDrawerHtml()}
     }
   }
   async function downscaleAvatar(file) {
+    const decodeAvatar = async () => {
+      try { return await createImageBitmap(file); } catch (e) { /* fall through to img tag */ }
+      let url = null;
+      try {
+        url = URL.createObjectURL(file);
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error("img-decode"));
+          im.src = url;
+        });
+        return await createImageBitmap(img);
+      } catch (e) {
+        return null;
+      } finally {
+        try { if (url) URL.revokeObjectURL(url); } catch (e) {}
+      }
+    };
     try {
-      const bitmap = await createImageBitmap(file);
+      const bitmap = await decodeAvatar();
+      if (!bitmap) return null;
       const max = 512;
       const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
       const w = Math.max(1, Math.round(bitmap.width * scale));
