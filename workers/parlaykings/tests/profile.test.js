@@ -31,7 +31,7 @@ for (const v of ['var MAX_AVATAR_BYTES', 'var MAX_AVATAR_DIM', 'var PROFILE_LEAG
   eval(src.slice(s, src.indexOf(';', s) + 1));
 }
 for (const fn of ['readU16BE', 'readU32BE', 'sniffAvatarMime', 'parseImageDimensions',
-  'sanitizeNotifyPrefs', 'sanitizeProfileSettings', 'profileEsc', 'profileModalHtml']) {
+  'sanitizeNotifyPrefs', 'sanitizeProfileSettings', 'profileEsc', 'profileModalHtml', 'chatsFootHtml']) {
   eval(extract(fn));
 }
 
@@ -131,6 +131,20 @@ const U8 = (arr) => Uint8Array.from(arr);
   eq(src.includes('url.pathname === "/api/profile/avatar" && request.method === "DELETE"'), true, 'avatar delete route present');
   eq(src.includes('Avatar uploads are not enabled yet'), true, 'upload degrades gracefully without R2');
   eq(src.includes('openProfileModal()'), true, 'drawer opens profile modal');
+
+  // Footer: signed-in users get the gold profile button on the left, no username chip.
+  const footIn = chatsFootHtml({ username: 'drewgrimaldi' });
+  eq(footIn.includes('acct-in'), false, 'signed-in footer drops the username chip');
+  eq(footIn.includes('drewgrimaldi'), false, 'signed-in footer shows no username text');
+  eq(footIn.includes('id="profile-btn" class="foot-left"'), true, 'signed-in profile button moves to the left');
+  eq(footIn.includes('id="notify-btn"'), true, 'signed-in footer keeps notifications');
+  eq(footIn.includes('nav-toggle'), true, 'signed-in footer keeps the menu button');
+  const footOut = chatsFootHtml(null);
+  eq(footOut.includes('href="/login"'), true, 'guest footer keeps the Login link');
+  eq(footOut.includes('foot-left'), false, 'guest profile button stays with the right-side group');
+  eq(footOut.includes('acct-in'), false, 'guest footer has no username chip either');
+  eq(src.includes('#profile-btn svg { fill: #D4AF37; }'), true, 'profile button icon is gold');
+  eq(src.includes('#profile-btn.foot-left'), true, 'left-side footer rule present');
 
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

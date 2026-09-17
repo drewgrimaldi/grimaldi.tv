@@ -987,6 +987,19 @@ __name222(samNetworkNavHtml, "samNetworkNavHtml");
 __name2222(samNetworkNavHtml, "samNetworkNavHtml");
 __name22222(samNetworkNavHtml, "samNetworkNavHtml");
 __name222222(samNetworkNavHtml, "samNetworkNavHtml");
+function chatsFootHtml(session) {
+  const signedIn = !!(session && session.username);
+  const login = signedIn ? '' : '<a class="acct-btn acct-out" href="/login">Login</a>';
+  const profileCls = signedIn ? ' class="foot-left"' : '';
+  return login
+    + '<button id="notify-btn" onclick="toggleNotify()" title="Notify me when the answer is ready" aria-label="Notifications">'
+    + '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-4.5-5.8V4.5a1.5 1.5 0 0 0-3 0v.7A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z" /></svg>'
+    + '</button>'
+    + '<button id="profile-btn"' + profileCls + ' onclick="openProfileModal()" title="Profile and settings" aria-label="Profile">'
+    + '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z" /></svg>'
+    + '</button>'
+    + '<button class="nav-toggle" type="button" onclick="toggleNavMenu(event)" aria-label="Menu"><span></span><span></span><span></span></button>';
+}
 function faviconResponse() {
   const binary = atob(FAVICON_BASE64);
   const bytes = new Uint8Array(binary.length);
@@ -4041,6 +4054,11 @@ __name22222222(putEspnCached, "putEspnCached");
 __name222222222(putEspnCached, "putEspnCached");
 __name2222222222(putEspnCached, "putEspnCached");
 __name22222222222(putEspnCached, "putEspnCached");
+function isEspnBlockedStatus(status, url) {
+  if (status === 403 || status === 520 || status === 429) return true;
+  if (status === 404 && typeof url === "string" && url.includes("/scoreboard")) return true;
+  return false;
+}
 async function fetchEspnWithRetry(url, options = {}, { retries = 1, delayMs = 800, timeoutMs = 5e3, cacheable = true, env = null } = {}) {
   const safeUrl = typeof url === "string" ? url.replace("site.api.espn.com", "site.web.api.espn.com") : url;
   const safeOptions = {
@@ -4071,7 +4089,7 @@ async function fetchEspnWithRetry(url, options = {}, { retries = 1, delayMs = 80
       if (useCache) await putEspnCached(safeUrl, res.clone());
       return res;
     }
-    if (res.status === 403 || res.status === 520 || res.status === 429) {
+    if (isEspnBlockedStatus(res.status, safeUrl)) {
       markEspnDirectBlocked();
       console.error(`fetchEspnWithRetry: HTTP ${res.status} for ${safeUrl} \u2014 triggering ZenRows bypass...`);
       const bypassRes = await tryEspnBypassFallbacks(env, safeUrl);
@@ -4080,6 +4098,7 @@ async function fetchEspnWithRetry(url, options = {}, { retries = 1, delayMs = 80
         return bypassRes;
       }
     }
+    if (!res.ok) console.error(`fetchEspnWithRetry: HTTP ${res.status} for ${safeUrl} - no bypass for this status.`);
     return res;
   } catch (err) {
     console.error(`fetchEspnWithRetry error for ${safeUrl}: ${err.message}`);
@@ -10052,7 +10071,7 @@ async function buildDailySlate(env, dateStr) {
       const dateParam = dateStr.replace(/-/g, "");
       const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${dateParam}`, {}, { env });
       if (!res || !res.ok) {
-        errors.push(`${label}: scoreboard unavailable`);
+        errors.push(`${label}: scoreboard unavailable${res && res.status ? ` (HTTP ${res.status})` : ""}`);
         continue;
       }
       const data = await res.json();
@@ -16637,8 +16656,8 @@ ${shareMetaTags()}
   }
   .profile-ghost:disabled { opacity: 0.45; cursor: default; }
   #profile-btn {
-    background: none;
-    border: 1px solid #2A2A2A;
+    background: rgba(212,175,55,0.08);
+    border: 1px solid rgba(212,175,55,0.65);
     border-radius: 8px;
     width: 38px;
     height: 38px;
@@ -16647,8 +16666,9 @@ ${shareMetaTags()}
     justify-content: center;
     cursor: pointer;
   }
-  #profile-btn svg { fill: #d8dce3; }
-  #profile-btn:hover { border-color: #D4AF37; }
+  #profile-btn svg { fill: #D4AF37; }
+  #profile-btn:hover { border-color: #F4D03F; background: rgba(212,175,55,0.16); }
+  #profile-btn.foot-left { order: -1; margin-right: auto; }
   .convo-section {
     font-size: 11px;
     font-weight: 700;
@@ -16796,12 +16816,6 @@ ${shareMetaTags()}
     color: #1A082C;
     background: linear-gradient(135deg, #F4D03F, #D4AF37 55%, #C9A227);
     border: 1px solid #F4D03F;
-  }
-  .acct-in {
-    color: #F4D03F;
-    border: 1px solid rgba(212, 175, 55, 0.65);
-    background: rgba(212, 175, 55, 0.08);
-    cursor: default;
   }
   .chats-toggle {
     position: fixed;
@@ -17763,18 +17777,7 @@ ${shareMetaTags()}
   </div>
   <ul class="convo-list" id="convo-list"></ul>
   <div class="chats-foot">
-    ${session && session.username ? `<span class="acct-btn acct-in" title="Signed in as ${escapeHtml(String(session.username))}">&#10003; ${escapeHtml(String(session.username))}</span>` : `<a class="acct-btn acct-out" href="/login">Login</a>`}
-    <button id="notify-btn" onclick="toggleNotify()" title="Notify me when the answer is ready" aria-label="Notifications">
-      <svg width="22" height="22" viewBox="0 0 24 24">
-        <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-4.5-5.8V4.5a1.5 1.5 0 0 0-3 0v.7A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z" />
-      </svg>
-    </button>
-    <button id="profile-btn" onclick="openProfileModal()" title="Profile and settings" aria-label="Profile">
-      <svg width="20" height="20" viewBox="0 0 24 24">
-        <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z" />
-      </svg>
-    </button>
-    <button class="nav-toggle" type="button" onclick="toggleNavMenu(event)" aria-label="Menu"><span></span><span></span><span></span></button>
+    ${chatsFootHtml(session)}
   </div>
 </aside>
 <div class="nav-overlay" id="nav-overlay" onclick="closeNavMenu()"></div>
