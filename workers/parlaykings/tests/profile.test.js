@@ -145,6 +145,12 @@ const U8 = (arr) => Uint8Array.from(arr);
   eq(footOut.includes('acct-in'), false, 'guest footer has no username chip either');
   eq(src.includes('#profile-btn svg { fill: #D4AF37; }'), true, 'profile button icon is gold');
   eq(src.includes('#profile-btn.foot-left'), true, 'left-side footer rule present');
+  eq(footIn.includes('id="notify-cap"'), true, 'bell carries On/Off caption');
+  eq(footIn.includes('>See More<'), true, 'menu carries See More caption');
+  eq(footOut.includes('>See More<'), true, 'guest menu carries See More caption');
+  eq(src.includes('async function refreshFootAvatar()'), true, 'avatar refresh helper present');
+  eq(src.includes('#profile-btn img'), true, 'avatar fills profile button');
+  eq(src.includes('cap.classList'), true, 'caption syncs with bell state');
 
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

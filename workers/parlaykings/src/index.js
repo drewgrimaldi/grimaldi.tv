@@ -992,13 +992,17 @@ function chatsFootHtml(session) {
   const login = signedIn ? '' : '<a class="acct-btn acct-out" href="/login">Login</a>';
   const profileCls = signedIn ? ' class="foot-left"' : '';
   return login
+    + '<span class="foot-stack"><span class="foot-cap" id="notify-cap" onclick="toggleNotify()">Off</span>'
     + '<button id="notify-btn" onclick="toggleNotify()" title="Notify me when the answer is ready" aria-label="Notifications">'
     + '<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5a6 6 0 0 0-4.5-5.8V4.5a1.5 1.5 0 0 0-3 0v.7A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z" /></svg>'
     + '</button>'
+    + '</span>'
     + '<button id="profile-btn"' + profileCls + ' onclick="openProfileModal()" title="Profile and settings" aria-label="Profile">'
     + '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z" /></svg>'
     + '</button>'
-    + '<button class="nav-toggle" type="button" onclick="toggleNavMenu(event)" aria-label="Menu"><span></span><span></span><span></span></button>';
+    + '<span class="foot-stack"><span class="foot-cap" onclick="toggleNavMenu(event)">See More</span>'
+    + '<button class="nav-toggle" type="button" onclick="toggleNavMenu(event)" aria-label="Menu"><span></span><span></span><span></span></button>'
+    + '</span>';
 }
 function faviconResponse() {
   const binary = atob(FAVICON_BASE64);
@@ -16687,6 +16691,11 @@ ${shareMetaTags()}
   #profile-btn svg { fill: #D4AF37; }
   #profile-btn:hover { border-color: #F4D03F; background: rgba(212,175,55,0.16); }
   #profile-btn.foot-left { order: -1; margin-right: auto; }
+  .foot-stack { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+  .foot-cap { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8f98; line-height: 1; white-space: nowrap; cursor: pointer; }
+  .foot-cap.on { color: #D4AF37; }
+  #profile-btn.has-avatar { padding: 0; overflow: hidden; }
+  #profile-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
   .convo-section {
     font-size: 11px;
     font-weight: 700;
@@ -18045,6 +18054,12 @@ ${shareMetaTags()}
         if (notifyArmed) sbtn.classList.add("bgmode");
         else sbtn.classList.remove("bgmode");
       }
+      const cap = document.getElementById("notify-cap");
+      if (cap) {
+        cap.textContent = notifyArmed ? "On" : "Off";
+        if (notifyArmed) cap.classList.add("on");
+        else cap.classList.remove("on");
+      }
     } catch (e) {}
   }
   function urlB64ToU8(str) {
@@ -18363,6 +18378,24 @@ ${shareMetaTags()}
       if (g) g.remove();
     } catch (err) {}
   }
+  async function refreshFootAvatar() {
+    try {
+      const btn = document.getElementById('profile-btn');
+      if (!btn) return;
+      if (btn._iconHtml == null) btn._iconHtml = btn.innerHTML;
+      const res = await fetch(convosUrl('/api/profile'));
+      if (!res.ok) return;
+      const data = await res.json();
+      const has = !!(data && data.settings && data.settings.avatar);
+      if (has) {
+        btn.innerHTML = '<img src="/api/profile/avatar?ts=' + Date.now() + '" alt="Profile picture">';
+        btn.classList.add('has-avatar');
+      } else if (btn.classList.contains('has-avatar')) {
+        btn.classList.remove('has-avatar');
+        btn.innerHTML = btn._iconHtml;
+      }
+    } catch (err) {}
+  }
   async function openProfileModal() {
     try {
       const res = await fetch(convosUrl('/api/profile'));
@@ -18445,6 +18478,7 @@ ${shareMetaTags()}
               profileStatus('Avatar saved.');
               gate._avatarBlob = null;
               openProfileModal();
+              refreshFootAvatar();
             } else {
               profileStatus((out && out.error) || 'Upload failed.');
             }
@@ -18457,6 +18491,7 @@ ${shareMetaTags()}
           try {
             await fetch(convosUrl('/api/profile/avatar'), { method: 'DELETE' });
             openProfileModal();
+            refreshFootAvatar();
           } catch (err) {}
         };
       }
@@ -18613,6 +18648,7 @@ ${shareMetaTags()}
   }
   loadConvoList();
   paintNotifyBtn();
+  refreshFootAvatar();
   try {
     if ("serviceWorker" in navigator) {
       const swp = navigator.serviceWorker.register("/sw.js");
