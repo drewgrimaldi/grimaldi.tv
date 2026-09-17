@@ -1011,8 +1011,8 @@ function sportsbookDrawerHtml() {
     + '<div class="books-rg">21+ only. Gambling problem? Call or text <a href="tel:18004262537">1-800-GAMBLER</a>.</div>'
     + '</aside>'
     + "<script>"
-    + "function toggleBooksDrawer(event){ if(event) event.stopPropagation(); if(!document.body.classList.contains('books-open')){ try{window._booksAt=Date.now();}catch(e){} } document.body.classList.toggle('books-open'); syncBooksBackdrop(); }"
-    + "function closeBooksDrawer(){ if(Date.now()-(window._booksAt||0)<350) return; document.body.classList.remove('books-open'); syncBooksBackdrop(); }"
+    + "function toggleBooksDrawer(event){ if(event) event.stopPropagation(); document.body.classList.toggle('books-open'); syncBooksBackdrop(); }"
+    + "function closeBooksDrawer(){ document.body.classList.remove('books-open'); syncBooksBackdrop(); }"
     + "function syncBooksBackdrop(){ try { const b = document.getElementById('books-backdrop'); if (b) b.hidden = !document.body.classList.contains('books-open'); } catch (e) {} }"
     + "</script>";
 }
@@ -17371,8 +17371,9 @@ ${shareMetaTags()}
   #profile-btn svg { fill: #D4AF37; }
   #profile-btn:hover { border-color: #F4D03F; background: rgba(212,175,55,0.16); }
   #profile-btn.foot-left { order: -1; margin-right: auto; }
-  .books-tab { position: fixed; right: -9px; top: 50%; transform: translateY(-50%); z-index: 398; writing-mode: vertical-rl; padding: 90px 0; border: 1px solid #F4D03F; border-right: none; border-radius: 8px 0 0 8px; background: linear-gradient(135deg, #F4D03F, #D4AF37 55%, #C9A227); color: #1A082C; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; cursor: pointer; transition: right 0.2s ease; }
+  .books-tab { position: fixed; right: -9px; top: 50%; transform: translateY(-50%); z-index: 401; writing-mode: vertical-rl; padding: 90px 0; border: 1px solid #F4D03F; border-right: none; border-radius: 8px 0 0 8px; background: linear-gradient(135deg, #F4D03F, #D4AF37 55%, #C9A227); color: #1A082C; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; cursor: pointer; }
   .books-tab:hover { border-color: #F4D03F; }
+  .books-tab::after { content: ""; position: absolute; top: -10px; bottom: -10px; right: 100%; width: 26px; }
   body.books-open .books-tab { display: none; }
   .books-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 399; }
   .books-backdrop[hidden] { display: none; }
