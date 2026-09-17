@@ -76,6 +76,7 @@ eval('var bgPollTimer = 0;');
 eval('var BG_FRESH_MS = 30 * 60 * 1000;');
 eval(extract('renderBgJob'));
 eval(extract('pollBgJobs'));
+eval(extract('resumeJob'));
 eval(extract('resumeBgJobs'));
 
 let pass = 0, fail = 0;
@@ -150,6 +151,17 @@ const doneJob = (over = {}) => Object.assign({
   resumeBgJobs();
   await drain(150);
   eq(fetchUrls.length >= 2, true, 'pending job starts the watcher');
+
+  // 5. Stale-tab tap (no reload, no ?job= in the URL): the tap message
+  // resumes inline on the already-open page.
+  reset();
+  jobScript = [doneJob()];
+  thinkingShown = true;
+  resumeJob('j9');
+  await drain(150);
+  eq(convoId, 'c-chat', 'stale tap adopts the job chat');
+  eq(typedCalls.length, 1, 'stale tap types the reply without reload');
+  eq(thinkingShown, false, 'stale tap clears the dots');
 
   // 4. Quiet load: no flag, nothing pending — no polling, no noise.
   reset();

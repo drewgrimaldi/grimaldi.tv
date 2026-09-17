@@ -1011,8 +1011,8 @@ function sportsbookDrawerHtml() {
     + '<div class="books-rg">21+ only. Gambling problem? Call or text <a href="tel:18004262537">1-800-GAMBLER</a>.</div>'
     + '</aside>'
     + "<script>"
-    + "function toggleBooksDrawer(event){ if(event) event.stopPropagation(); document.body.classList.toggle('books-open'); syncBooksBackdrop(); }"
-    + "function closeBooksDrawer(){ document.body.classList.remove('books-open'); syncBooksBackdrop(); }"
+    + "function toggleBooksDrawer(event){ if(event) event.stopPropagation(); if(!document.body.classList.contains('books-open')){ try{window._booksAt=Date.now();}catch(e){} } document.body.classList.toggle('books-open'); syncBooksBackdrop(); }"
+    + "function closeBooksDrawer(){ if(Date.now()-(window._booksAt||0)<350) return; document.body.classList.remove('books-open'); syncBooksBackdrop(); }"
     + "function syncBooksBackdrop(){ try { const b = document.getElementById('books-backdrop'); if (b) b.hidden = !document.body.classList.contains('books-open'); } catch (e) {} }"
     + "</script>";
 }
@@ -14383,7 +14383,12 @@ var SW_JS = [
   "      try {",
   "        if (list[i].navigate) { return list[i].navigate(url).then(function(c) { return c.focus(); }); }",
   "      } catch (e) {}",
-  "      try { return list[i].focus(); } catch (e) {}",
+  "    }",
+  "    for (var j = 0; j < list.length; j++) {",
+  "      try {",
+  "        try { if (list[j].postMessage) list[j].postMessage({ type: 'pk-open-url', url: url }); } catch (e) {}",
+  "        return list[j].focus();",
+  "      } catch (e) {}",
   "    }",
   "    if (clients.openWindow) return clients.openWindow(url);",
   "  }));",
@@ -15877,7 +15882,7 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
         profile.settings = profile.settings && typeof profile.settings === "object" ? profile.settings : {};
         profile.settings.avatar = { key, contentType: sniffed, size: buf.length, updatedAt: Date.now() };
         await saveUserProfile(profile);
-        return new Response(JSON.stringify({ ok: true }), {
+        return new Response(JSON.stringify({ ok: true, avatar: { contentType: sniffed, size: buf.length, updatedAt: profile.settings.avatar.updatedAt } }), {
           headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
         });
       } catch (err) {
@@ -17367,7 +17372,7 @@ ${shareMetaTags()}
   #profile-btn:hover { border-color: #F4D03F; background: rgba(212,175,55,0.16); }
   #profile-btn.foot-left { order: -1; margin-right: auto; }
   .books-tab { position: fixed; right: -9px; top: 50%; transform: translateY(-50%); z-index: 398; writing-mode: vertical-rl; padding: 90px 0; border: 1px solid #F4D03F; border-right: none; border-radius: 8px 0 0 8px; background: linear-gradient(135deg, #F4D03F, #D4AF37 55%, #C9A227); color: #1A082C; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; cursor: pointer; transition: right 0.2s ease; }
-  .books-tab:hover { right: 0; }
+  .books-tab:hover { border-color: #F4D03F; }
   body.books-open .books-tab { display: none; }
   .books-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 399; }
   .books-backdrop[hidden] { display: none; }
@@ -19066,10 +19071,10 @@ ${sportsbookDrawerHtml()}
     const initial = String((settings.displayName || '')).trim().slice(0, 1).toUpperCase() || '?';
     const avatarUrl = data.avatarUrl || ('/api/profile/avatar?ts=' + Date.now());
     const avatarBlock = settings.avatar
-      ? '<img class="profile-avatar" id="pf-avatar-img" src="' + profileEsc(avatarUrl) + '" alt="Profile picture">'
+      ? '<img class="profile-avatar" id="pf-avatar-img" src="' + profileEsc(avatarUrl) + '" alt="Profile picture" data-r="0" onerror="avatarImgRetry(this)">'
       : '<div class="profile-avatar-fallback" id="pf-avatar-img">' + profileEsc(initial) + '</div>';
     const uploadBlock = avatars
-      ? '<div class="profile-row"><input type="file" id="pf-avatar-file" accept="image/jpeg,image/png,image/webp,image/gif"><button class="profile-ghost" id="pf-avatar-upload" type="button">Upload</button>' + (settings.avatar ? '<button class="profile-ghost" id="pf-avatar-remove" type="button">Remove</button>' : '') + '</div><p class="profile-note">JPEG, PNG, WebP or GIF, under 2 MB. Resized to 512px before upload.</p>'
+      ? '<div class="profile-row"><input type="file" id="pf-avatar-file" accept="image/jpeg,image/png,image/webp,image/gif">' + (settings.avatar ? '<button class="profile-ghost" id="pf-avatar-remove" type="button">Remove</button>' : '') + '</div><p class="profile-note">Pick a photo, then press Save. JPEG, PNG, WebP or GIF, under 2 MB.</p>'
       : '<p class="profile-note">Avatar uploads are not enabled yet — everything else on this page works.</p>';
     return '<div class="profile-card" role="dialog" aria-label="Profile and settings">'
       + '<div class="profile-head"><span class="profile-title">Profile</span><button class="profile-close" id="pf-close" type="button" aria-label="Close">\u00D7</button></div>'
@@ -19105,7 +19110,24 @@ ${sportsbookDrawerHtml()}
       return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'ts=' + Date.now();
     } catch (err) { return '/api/profile/avatar?ts=' + Date.now(); }
   }
-  async function refreshFootAvatar() {
+  function avatarImgRetry(img) {
+    try {
+      const n = Number((img && img.getAttribute && img.getAttribute('data-r')) || 0);
+      if (!img || n >= 4) { try { if (img) img.removeAttribute('onerror'); } catch (e) {} return; }
+      img.setAttribute('data-r', String(n + 1));
+      setTimeout(() => { try { img.src = avatarImgUrl(); } catch (e) {} }, 1500 * (n + 1));
+    } catch (err) {}
+  }
+  function paintFootAvatarNow() {
+    try {
+      const btn = document.getElementById('profile-btn');
+      if (!btn) return;
+      if (btn._iconHtml == null) btn._iconHtml = btn.innerHTML;
+      btn.innerHTML = '<img src="' + avatarImgUrl().replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="Profile picture" data-r="0" onerror="avatarImgRetry(this)">';
+      btn.classList.add('has-avatar');
+    } catch (err) {}
+  }
+  async function refreshFootAvatar(expect, attempt) {
     try {
       const btn = document.getElementById('profile-btn');
       if (!btn) return;
@@ -19115,19 +19137,29 @@ ${sportsbookDrawerHtml()}
       const data = await res.json();
       const has = !!(data && data.settings && data.settings.avatar);
       if (has) {
-        btn.innerHTML = '<img src="' + avatarImgUrl().replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '" alt="Profile picture">';
-        btn.classList.add('has-avatar');
-      } else if (btn.classList.contains('has-avatar')) {
+        if (!btn.classList.contains('has-avatar') || !btn.querySelector('img')) paintFootAvatarNow();
+        return;
+      }
+      if ((expect === true || expect === false) && (attempt || 0) < 4) {
+        setTimeout(() => refreshFootAvatar(expect, (attempt || 0) + 1), 1500);
+        return;
+      }
+      if (btn.classList.contains('has-avatar')) {
         btn.classList.remove('has-avatar');
         btn.innerHTML = btn._iconHtml;
       }
     } catch (err) {}
   }
-  async function openProfileModal() {
+  async function openProfileModal(expect, attempt) {
     try {
       const res = await fetch(convosUrl('/api/profile'));
       if (!res.ok) return;
       const data = await res.json();
+      const hasAvatar = !!(data && data.settings && data.settings.avatar);
+      if ((expect === true || expect === false) && hasAvatar !== expect && (attempt || 0) < 4) {
+        setTimeout(() => openProfileModal(expect, (attempt || 0) + 1), 1500);
+        return;
+      }
       try { data.avatarUrl = avatarImgUrl(); } catch (e) {}
       closeProfileModal();
       const gate = document.createElement('div');
@@ -19149,6 +19181,21 @@ ${sportsbookDrawerHtml()}
     try { gate.querySelector('#pf-close').onclick = () => closeProfileModal(); } catch (err) {}
     try {
       gate.querySelector('#pf-save').onclick = async () => {
+        const pendingPhoto = gate._avatarBlob || null;
+        if (pendingPhoto) {
+          profileStatus('Saving photo...');
+          try {
+            const form = new FormData();
+            form.append('avatar', pendingPhoto, 'avatar.jpg');
+            const ures = await fetch(convosUrl('/api/profile/avatar'), { method: 'POST', body: form });
+            const uout = await ures.json().catch(() => ({}));
+            if (!(ures.ok && uout && uout.ok)) {
+              profileStatus((uout && uout.error) || 'Photo upload failed.');
+              return;
+            }
+            gate._avatarBlob = null;
+          } catch (err) { profileStatus('Photo upload failed.'); return; }
+        }
         const leagues = {};
         gate.querySelectorAll('[data-league]').forEach((box) => { leagues[box.getAttribute('data-league')] = box.checked === true; });
         const body = {
@@ -19170,7 +19217,13 @@ ${sportsbookDrawerHtml()}
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(body)
           });
-          profileStatus(res.ok ? 'Saved.' : 'Could not save.');
+          if (!res.ok) { profileStatus('Could not save.'); return; }
+          if (pendingPhoto) {
+            paintFootAvatarNow();
+            await openProfileModal(true, 0);
+            refreshFootAvatar(true, 0);
+          }
+          profileStatus('Saved.');
         } catch (err) { profileStatus('Could not save.'); }
       };
     } catch (err) {}
@@ -19197,38 +19250,16 @@ ${sportsbookDrawerHtml()}
           img.alt = 'Profile picture preview';
           if (old) old.replaceWith(img);
           gate._avatarBlob = down;
-          profileStatus('Preview ready — press Upload.');
+          profileStatus('Photo ready — press Save.');
         } catch (err) { profileStatus('Unreadable image.'); }
       };
-      const upBtn = gate.querySelector('#pf-avatar-upload');
-      if (upBtn) {
-        upBtn.onclick = async () => {
-          const blob = gate._avatarBlob || (fileInput.files && fileInput.files[0]);
-          if (!blob) { profileStatus('Choose an image first.'); return; }
-          profileStatus('Uploading...');
-          try {
-            const form = new FormData();
-            form.append('avatar', blob, 'avatar.jpg');
-            const res = await fetch(convosUrl('/api/profile/avatar'), { method: 'POST', body: form });
-            const out = await res.json().catch(() => ({}));
-            if (res.ok && out && out.ok) {
-              profileStatus('Avatar saved.');
-              gate._avatarBlob = null;
-              openProfileModal();
-              refreshFootAvatar();
-            } else {
-              profileStatus((out && out.error) || 'Upload failed.');
-            }
-          } catch (err) { profileStatus('Upload failed.'); }
-        };
-      }
       const rmBtn = gate.querySelector('#pf-avatar-remove');
       if (rmBtn) {
         rmBtn.onclick = async () => {
           try {
             await fetch(convosUrl('/api/profile/avatar'), { method: 'DELETE' });
-            openProfileModal();
-            refreshFootAvatar();
+            openProfileModal(false, 0);
+            refreshFootAvatar(false, 0);
           } catch (err) {}
         };
       }
@@ -19415,39 +19446,41 @@ ${sportsbookDrawerHtml()}
       if (swp && swp.catch) swp.catch(function() {});
     }
   } catch (e) {}
+  function resumeJob(qj) {
+    if (!qj || !/^[A-Za-z0-9-]{1,64}$/.test(qj)) return;
+    fetch("/api/job?id=" + encodeURIComponent(qj), { headers: { "Cache-Control": "no-store" } }).then(function(r) {
+      return r.ok ? r.json() : null;
+    }).then(function(j) {
+      if (!j || !j.id) {
+        addMsg("ai", "That prediction isn't reachable here (it may have expired, or you're signed in as a different user). Open chat history to find it.");
+        return;
+      }
+      if (j.convoId) convoId = j.convoId;
+      if (j.status === "done" || j.status === "failed") {
+        seenBgJobs[j.id] = 1;
+        (async function() {
+          let opened = false;
+          if (j.convoId) { try { opened = await openConvo(j.convoId); } catch (e) { opened = false; } }
+          if (!opened) {
+            try { addMsg("user", j.message); } catch (e) {}
+            try { await renderBgJob(j); } catch (e) {}
+          }
+          renderedBgJobs[j.id] = 1;
+        })();
+      } else {
+        if (j.convoId) { try { openConvo(j.convoId); } catch (e) {} }
+        pollBgJobs();
+      }
+    }).catch(function() {
+      addMsg("ai", "Couldn't load that prediction — open chat history to find it.");
+    });
+  }
   function resumeBgJobs() {
-    let started = false;
-    const kick = () => { if (!started) { started = true; pollBgJobs(); } };
     try {
       const qj = new URLSearchParams(location.search).get("job");
       if (qj && /^[A-Za-z0-9-]{1,64}$/.test(qj)) {
         try { window.history.replaceState(null, "", window.location.pathname); } catch (e) {}
-        fetch("/api/job?id=" + encodeURIComponent(qj), { headers: { "Cache-Control": "no-store" } }).then(function(r) {
-          return r.ok ? r.json() : null;
-        }).then(function(j) {
-          if (!j || !j.id) {
-            addMsg("ai", "That prediction isn't reachable here (it may have expired, or you're signed in as a different user). Open chat history to find it.");
-            return;
-          }
-          if (j.convoId) convoId = j.convoId;
-          if (j.status === "done" || j.status === "failed") {
-            seenBgJobs[j.id] = 1;
-            (async function() {
-              let opened = false;
-              if (j.convoId) { try { opened = await openConvo(j.convoId); } catch (e) { opened = false; } }
-              if (!opened) {
-                try { addMsg("user", j.message); } catch (e) {}
-                try { await renderBgJob(j); } catch (e) {}
-              }
-              renderedBgJobs[j.id] = 1;
-            })();
-          } else {
-            if (j.convoId) { try { openConvo(j.convoId); } catch (e) {} }
-            kick();
-          }
-        }).catch(function() {
-          addMsg("ai", "Couldn't load that prediction — open chat history to find it.");
-        });
+        resumeJob(qj);
       }
       let hasBg = false;
       try { hasBg = localStorage.getItem("pk_bg") === "1"; } catch (e) {}
@@ -19476,6 +19509,19 @@ ${sportsbookDrawerHtml()}
     } catch (e) {}
   }
   resumeBgJobs();
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+      navigator.serviceWorker.addEventListener("message", function(ev) {
+        try {
+          const d = ev && ev.data;
+          if (!d || d.type !== "pk-open-url" || !d.url) return;
+          const m = /[?&]job=([A-Za-z0-9-]{1,64})/.exec(String(d.url));
+          if (m) { resumeJob(m[1]); return; }
+          try { window.location.href = String(d.url); } catch (e) {}
+        } catch (e) {}
+      });
+    }
+  } catch (e) {}
 
   // Preload TTS voices synchronously up front. Speech APIs on Safari/iOS
   // require speechSynthesis.speak() to be called synchronously within the

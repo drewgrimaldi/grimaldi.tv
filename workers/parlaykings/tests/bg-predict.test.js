@@ -172,6 +172,8 @@ function eq(actual, expected, label) {
   eq(SW_JS.includes('/api/jobs/mine'), true, 'sw pulls latest job');
   eq(SW_JS.includes('showNotification'), true, 'sw shows notification');
   eq(SW_JS.includes('notificationclick'), true, 'sw handles tap');
+  eq(SW_JS.includes('pk-open-url'), true, 'tap hands the url to an open page');
+  eq(SW_JS.includes('postMessage'), true, 'sw wakes a stale tab with the url');
 
   // Enqueue must start the job immediately: POST /api/jobs may not leave the
   // job sitting pending until the minutely cron (up to 60s of dead wait on

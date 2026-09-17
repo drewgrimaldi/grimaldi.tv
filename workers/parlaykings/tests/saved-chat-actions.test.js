@@ -36,9 +36,10 @@ for (const action of ['copy', 'up', 'down', 'share', 'speak', 'second-opinion'])
 
 // Notification deep-link (?job=): open the job's convo so the saved turn
 // shows, fall back loudly instead of silent, never lose the answer.
-const resume = fnBody('resumeBgJobs');
+const resume = fnBody('resumeJob');
 eq(resume.indexOf('openConvo(j.convoId)') >= 0, true, 'job deep-link opens the job convo');
 eq(resume.indexOf('chat history') >= 0, true, 'unreachable job explains instead of silent');
+eq(fnBody('resumeBgJobs').indexOf('resumeJob(qj)') >= 0, true, 'boot routes job links to resume');
 eq(openConvo.indexOf('return true') >= 0 && openConvo.indexOf('return false') >= 0, true, 'openConvo reports success');
 const rbj = fnBody('renderBgJob');
 eq(rbj.indexOf('try { if (d.thinking)') >= 0, true, 'reasoning can never kill the answer');

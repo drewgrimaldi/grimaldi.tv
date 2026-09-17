@@ -148,7 +148,17 @@ const U8 = (arr) => Uint8Array.from(arr);
   eq(footIn.includes('id="notify-cap"'), true, 'bell carries On/Off caption');
   eq(footIn.includes('>See More<'), true, 'menu carries See More caption');
   eq(footOut.includes('>See More<'), true, 'guest menu carries See More caption');
-  eq(src.includes('async function refreshFootAvatar()'), true, 'avatar refresh helper present');
+  eq(src.includes('async function refreshFootAvatar('), true, 'avatar refresh helper present');
+  eq(src.includes('function avatarImgRetry('), true, 'avatar img retry helper present');
+  eq(src.includes('function paintFootAvatarNow('), true, 'optimistic footer paint present');
+  eq(src.includes('avatarImgRetry(this)'), true, 'avatar images self-retry on transient misses');
+  eq(src.includes('openProfileModal(true,'), true, 'save re-opens modal expecting avatar');
+  eq(src.includes('refreshFootAvatar(true,'), true, 'save refresh expects avatar');
+  eq(evil.includes('pf-avatar-upload'), false, 'no separate upload button — photo rides Save');
+  eq(evil.includes('press Save'), true, 'photo hint points at Save');
+  eq(src.includes('pendingPhoto'), true, 'save uploads a pending photo first');
+  eq(src.includes('openProfileModal(false,'), true, 'delete re-opens modal expecting no avatar');
+  eq(src.includes('ok: true, avatar:'), true, 'avatar upload responds with avatar facts');
   eq(src.includes('#profile-btn img'), true, 'avatar fills profile button');
   eq(src.includes('cap.classList'), true, 'caption syncs with bell state');
 

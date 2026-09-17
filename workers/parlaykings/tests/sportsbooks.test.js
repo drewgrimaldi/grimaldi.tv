@@ -82,6 +82,8 @@ function count(hay, needle) { return hay.split(needle).length - 1; }
   eq(html.includes('books-tab'), true, 'drawer ships a right-edge tab');
   eq(html.includes('>SPORTSBOOK<'), true, 'tab spells the whole word');
   eq(src.includes('.books-tab:hover'), true, 'tab tucks off-edge and reveals on hover');
+  eq(src.includes('.books-tab:hover { right'), false, 'tab never moves under the finger');
+  eq(src.includes('_booksAt'), true, 'stray same-tap closes are ignored');
   eq(count(html, 'toggleBooksDrawer(event)'), 2, 'tab opens the drawer');
   eq(src.includes('${sportsbookHeaderBtn()}'), false, 'no header trigger remains');
   eq(src.includes('.books-tab'), true, 'tab styling present');
