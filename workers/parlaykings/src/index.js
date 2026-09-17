@@ -987,6 +987,35 @@ __name222(samNetworkNavHtml, "samNetworkNavHtml");
 __name2222(samNetworkNavHtml, "samNetworkNavHtml");
 __name22222(samNetworkNavHtml, "samNetworkNavHtml");
 __name222222(samNetworkNavHtml, "samNetworkNavHtml");
+var SPORTSBOOKS = [
+  { id: "fanduel", name: "FanDuel", url: "https://sportsbook.fanduel.com", mark: "FD", color: "#1493FF" },
+  { id: "draftkings", name: "DraftKings", url: "https://sportsbook.draftkings.com", mark: "DK", color: "#53D337" },
+  { id: "betmgm", name: "BetMGM", url: "https://sports.betmgm.com", mark: "MGM", color: "#C5A254" },
+  { id: "caesars", name: "Caesars", url: "https://sportsbook.caesars.com", mark: "CZ", color: "#00674A" },
+  { id: "fanatics", name: "Fanatics", url: "https://sportsbook.fanatics.com", mark: "FAN", color: "#1A1A1A" }
+];
+function sportsbookDrawerHtml() {
+  const rows = SPORTSBOOKS.map(function (b) {
+    return '<a class="book-row" href="' + b.url + '" target="_blank" rel="noopener" aria-label="Open ' + b.name + ' sportsbook">'
+      + '<span class="book-mark" style="background:' + b.color + '">' + b.mark + '</span>'
+      + '<span class="book-name">' + b.name + '</span>'
+      + '<span class="book-odds" data-book="' + b.id + '"></span>'
+      + '</a>';
+  }).join('');
+  return '<button class="books-tab" type="button" aria-label="Sportsbooks" title="Sportsbooks" onclick="toggleBooksDrawer(event)">BOOKS</button>'
+    + '<div class="books-backdrop" id="books-backdrop" onclick="closeBooksDrawer()" hidden></div>'
+    + '<aside class="books-drawer" id="books-drawer" aria-label="Sportsbooks">'
+    + '<div class="books-head"><span class="books-title">Sportsbooks</span><button class="books-close" type="button" onclick="closeBooksDrawer()" aria-label="Close sportsbooks">&times;</button></div>'
+    + '<div class="books-sub">Your books, one tap away.</div>'
+    + '<nav class="books-list">' + rows + '</nav>'
+    + '<div class="books-rg">21+ only. Gambling problem? Call or text <a href="tel:18004262537">1-800-GAMBLER</a>.</div>'
+    + '</aside>'
+    + "<script>"
+    + "function toggleBooksDrawer(event){ if(event) event.stopPropagation(); document.body.classList.toggle('books-open'); syncBooksBackdrop(); }"
+    + "function closeBooksDrawer(){ document.body.classList.remove('books-open'); syncBooksBackdrop(); }"
+    + "function syncBooksBackdrop(){ try { const b = document.getElementById('books-backdrop'); if (b) b.hidden = !document.body.classList.contains('books-open'); } catch (e) {} }"
+    + "</script>";
+}
 function chatsFootHtml(session) {
   const signedIn = !!(session && session.username);
   const login = signedIn ? '' : '<a class="acct-btn acct-out" href="/login">Login</a>';
@@ -8618,12 +8647,30 @@ async function fetchEspnMarketOdds(env, pick) {
     addDate(pick.eventDate);
     addDate(todayET());
     dates.sort();
-    const urlDates = dates.length ? dates.join("-") : todayET().replace(/-/g, "");
-    const url = isCfb ? `https://site.web.api.espn.com/apis/site/v2/sports/${path}/scoreboard?groups=80&limit=300` : `https://site.web.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${urlDates}`;
-    const res = await fetchEspnWithRetry(url, {}, { env, timeoutMs: 5e3, cacheable: true });
-    if (!res || !res.ok) return null;
-    const data = await res.json();
-    const events = flattenScheduleEvents(data.events || []);
+    let events = [];
+    if (isCfb) {
+      const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/${path}/scoreboard?groups=80&limit=300`, {}, { env, timeoutMs: 5e3, cacheable: true });
+      if (!res || !res.ok) return null;
+      const data = await res.json();
+      events = flattenScheduleEvents(data.events || []);
+    } else {
+      const seen = new Set();
+      const merged = [];
+      const days = dates.length ? dates : [todayET().replace(/-/g, "")];
+      for (const day of days) {
+        try {
+          const res = await fetchEspnWithRetry(`https://site.web.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${day}`, {}, { env, timeoutMs: 5e3, cacheable: true });
+          if (!res || !res.ok) continue;
+          const data = await res.json();
+          for (const e of data.events || []) {
+            if (!e || !e.id || seen.has(e.id)) continue;
+            seen.add(e.id);
+            merged.push(e);
+          }
+        } catch (err) {}
+      }
+      events = flattenScheduleEvents(merged);
+    }
     for (const e of events) {
       const comp = e.competitions?.[0];
       const competitors = comp?.competitors || [];
@@ -8689,7 +8736,7 @@ async function fetchEspnMarketOdds(env, pick) {
       if ((homeMl == null || awayMl == null) && (odds.spread != null || odds.details != null || odds.pointSpread?.home?.close?.line != null)) {
         const rawSpread = odds.spread != null ? odds.spread : odds.pointSpread?.home?.close?.line ?? odds.details;
         const numSpread = parseFloat(String(rawSpread).replace(/[^0-9.\-]/g, ""));
-        if (!isNaN(numSpread)) {
+        if (!isNaN(numSpread) && Math.abs(numSpread) <= 35) {
           const s = Math.abs(numSpread);
           const mlFav = s <= 1.5 ? 120 : s <= 3 ? 155 : s <= 4.5 ? 200 : s <= 7 ? 280 : s <= 10 ? 400 : s <= 14 ? 600 : s <= 21 ? 1400 : s <= 35 ? 5e3 : 1e5;
           const mlDog = Math.round(mlFav * 0.75 / 10) * 10;
@@ -8889,6 +8936,37 @@ __name22222222(fetchTheOddsApiData, "fetchTheOddsApiData");
 __name222222222(fetchTheOddsApiData, "fetchTheOddsApiData");
 __name2222222222(fetchTheOddsApiData, "fetchTheOddsApiData");
 __name22222222222(fetchTheOddsApiData, "fetchTheOddsApiData");
+function shortTeamName(name) {
+  const parts = String(name || "").trim().split(/\s+/);
+  return parts.length ? parts[parts.length - 1] : "";
+}
+function formatAmerican(price) {
+  const n = typeof price === "number" ? price : parseInt(price, 10);
+  if (!isFinite(n) || n === 0) return String(price);
+  return (n > 0 ? "+" : "") + n;
+}
+function formatMoneyline(winnerName, winnerPrice, otherName, otherPrice) {
+  return shortTeamName(winnerName) + " " + formatAmerican(winnerPrice) + " | " + shortTeamName(otherName) + " " + formatAmerican(otherPrice);
+}
+function lineCacheKey(matchup) {
+  return "linecache:" + String(matchup || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+}
+async function moneylineForPick(env, kv, pick) {
+  try {
+    if (!pick || !pick.matchup || !pick.winner || !pick.league) return null;
+    if (!kv) return null;
+    const key = lineCacheKey(pick.matchup);
+    try {
+      const hit = await kv.get(key);
+      if (hit) return hit;
+    } catch (err) {}
+    const data = await fetchMarketOddsData(env, pick);
+    if (!data || data.winnerPrice == null || data.otherPrice == null) return null;
+    const line = formatMoneyline(pick.winner, data.winnerPrice, data.otherName, data.otherPrice);
+    try { await kv.put(key, line, { expirationTtl: 600 }); } catch (err) {}
+    return line;
+  } catch (err) { return null; }
+}
 async function fetchMarketOddsData(env, pick) {
   try {
     if (!pick) return null;
@@ -10213,7 +10291,7 @@ async function logBetToAirtable(env, pick, originalQuestion, provider, bettorUse
   _pendingLogLocks.set(_lockKey, _prior.then(() => _gate));
   await _prior;
   try {
-    await _logBetToAirtableInner(env, pick, originalQuestion, provider, bettorUsername, fullReplyText);
+    return await _logBetToAirtableInner(env, pick, originalQuestion, provider, bettorUsername, fullReplyText);
   } finally {
     _release();
     if (_pendingLogLocks.get(_lockKey) === _gate) _pendingLogLocks.delete(_lockKey);
@@ -10235,7 +10313,7 @@ async function _logBetToAirtableInner(env, pick, originalQuestion, provider, bet
   try {
     if (!env.AIRTABLE_API_KEY) {
       console.error("AIRTABLE_API_KEY is not set \u2014 skipping Airtable log.");
-      return;
+      return { logged: false };
     }
     const baseId = airtableBaseIdForProvider(env, provider);
     const tableId = airtableBetsTableId(env);
@@ -10302,7 +10380,7 @@ async function _logBetToAirtableInner(env, pick, originalQuestion, provider, bet
             const _placedDate = _existing.fields?.["Placed Date"] || null;
             if (!isRecordStale(_placedDate)) {
               console.log(`Dupe guard: Pending record for "${pick.matchup}" already logged today \u2014 skipping write.`);
-              return;
+              return { logged: false };
             }
             console.log(`Dupe guard: Pending record for "${pick.matchup}" is from ${_placedDate || "an earlier day"} \u2014 refreshing in place with today's fresh stats instead of creating a duplicate.`);
             const _patchRes = await fetch(`${url}/${_existing.id}`, {
@@ -10342,55 +10420,77 @@ async function _logBetToAirtableInner(env, pick, originalQuestion, provider, bet
                 }
               });
             }
-            return;
+            return { logged: false };
           }
         }
       }
     } catch (_dupeErr) {
       console.error("Dupe guard check failed, proceeding with write:", _dupeErr.message);
     }
-    const res = await fetch(url, {
+    let _lineSeedFields = {};
+    try {
+      const _seed = parseOpeningLineFromText(fullReplyText);
+      const _lp = _seed ? parseInt(_seed.winnerPrice, 10) : NaN;
+      if (Number.isFinite(_lp)) {
+        const _lkv = replicaKv(env);
+        if (_lkv && await getLineColsState(env, _lkv) === "ok") {
+          _lineSeedFields = { [LINE_COL_LOGGED]: _lp, [LINE_COL_CURRENT]: _lp, [LINE_COL_CHECK]: new Date().toISOString(), [LINE_COL_MOVE]: 0 };
+        }
+      }
+    } catch (_seedErr) {}
+    const _createFields = {
+      "Bet Label": pick.matchup,
+      League: pick.league,
+      "Picked Winner": pick.winner,
+      "Confidence %": Number.isFinite(pick.confidence) ? pick.confidence / 100 : void 0,
+      "Team A %": Number.isFinite(pick.teamAWinPct) ? pick.teamAWinPct / 100 : void 0,
+      "Team B %": Number.isFinite(pick.teamBWinPct) ? pick.teamBWinPct / 100 : void 0,
+      "Placed Date": todayET(),
+      "Model Version": modelLabel,
+      "Event Date": pick.eventDate || todayET(),
+      "Bettor Username": bettorUsername || "Unknown",
+      Result: "Pending",
+      Notes: notesWithReplyAndOdds(`Auto-logged from ai.grimaldi.tv (${modelLabel}) \xB7 Q: ${originalQuestion}${pick.malformed ? " \xB7 \uFE0F MALFORMED PICK TAG \u2014 logged via lenient fallback parser, check for missing/misordered fields" : ""}`, fullReplyText)
+    };
+    const _sendCreate = (withLines) => fetch(url, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${env.AIRTABLE_API_KEY}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        typecast: true,
-        records: [
-          {
-            fields: {
-              "Bet Label": pick.matchup,
-              League: pick.league,
-              "Picked Winner": pick.winner,
-              "Confidence %": Number.isFinite(pick.confidence) ? pick.confidence / 100 : void 0,
-              "Team A %": Number.isFinite(pick.teamAWinPct) ? pick.teamAWinPct / 100 : void 0,
-              "Team B %": Number.isFinite(pick.teamBWinPct) ? pick.teamBWinPct / 100 : void 0,
-              "Placed Date": todayET(),
-              "Model Version": modelLabel,
-              "Event Date": pick.eventDate || todayET(),
-              "Bettor Username": bettorUsername || "Unknown",
-              Result: "Pending",
-              Notes: notesWithReplyAndOdds(`Auto-logged from ai.grimaldi.tv (${modelLabel}) \xB7 Q: ${originalQuestion}${pick.malformed ? " \xB7 \uFE0F MALFORMED PICK TAG \u2014 logged via lenient fallback parser, check for missing/misordered fields" : ""}`, fullReplyText)
-            }
-          }
-        ]
-      })
+      body: JSON.stringify({ typecast: true, records: [{ fields: withLines ? { ..._createFields, ..._lineSeedFields } : _createFields }] })
     });
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error(`Airtable write failed (status ${res.status}):`, errText);
-    } else {
-      try {
-        const created = await res.json();
-        const rec = created.records && created.records[0];
-        if (rec && updatePublicReplica) await upsertBetsReplicaRecord(env, rec);
-      } catch (_parseErr) {
-        console.error("Airtable write succeeded but replica update failed:", _parseErr.message);
+    let res = await _sendCreate(true);
+    if (!res.ok && Object.keys(_lineSeedFields).length) {
+      let _retryText = "";
+      try { _retryText = await res.text(); } catch (_rterr) {}
+      if (/UNKNOWN_FIELD/i.test(_retryText)) {
+        try {
+          const _lkv2 = replicaKv(env);
+          if (_lkv2) await _lkv2.put("linecols:state", "no", { expirationTtl: 3600 });
+        } catch (_ferr) {}
+        res = await _sendCreate(false);
       }
     }
+    if (!res.ok) {
+      let errText = "";
+      try { errText = await res.text(); } catch (_eterr) { errText = "(unreadable)"; }
+      console.error(`Airtable write failed (status ${res.status}):`, errText);
+      return { logged: false };
+    }
+    let _recordId = null;
+    try {
+      const created = await res.json();
+      const rec = created.records && created.records[0];
+      _recordId = rec && rec.id || null;
+      if (rec && updatePublicReplica) await upsertBetsReplicaRecord(env, rec);
+    } catch (_parseErr) {
+      console.error("Airtable write succeeded but replica update failed:", _parseErr.message);
+    }
+    return { logged: true, recordId: _recordId };
   } catch (err) {
     console.error("Airtable logging failed:", err.message);
+    return { logged: false };
   }
 }
 __name(_logBetToAirtableInner, "_logBetToAirtableInner");
@@ -13618,6 +13718,504 @@ async function sendPushTicket(env, sub) {
   return res.status;
 }
 __name(sendPushTicket, "sendPushTicket");
+// v1 notification dispatcher. Single choke point for all alert pushes:
+// per-user prefs, quiet hours, and rate caps are enforced here before any
+// ticket goes out. Alert content is queued in KV (alerts:<ns>); the ticket
+// is payload-less and /sw.js pulls the rich content from /api/alerts/pending.
+var ALERT_PREFIX = "alerts:";
+var ALERT_TTL = 604800;
+var ALERT_QUEUE_CAP = 20;
+var ALERT_DAY_CAP = 12;
+var ALERT_DEDUPE_TTL = 86400;
+var MOVE_CENTS_DEFAULT = 25;
+var MOVE_CENTS_HR_DEFAULT = 15;
+var MOVE_COOLDOWN_TTL = 21600;
+var RECAP_HOUR_ET = 21;
+var LINEMOVE_MIN_MS = 3300000;
+var LINE_COL_LOGGED = "Logged Line";
+var LINE_COL_CURRENT = "Current Line";
+var LINE_COL_CHECK = "Line Last Check";
+var LINE_COL_MOVE = "Line Movement";
+function alertQueueKey(ns) {
+  return ALERT_PREFIX + ns;
+}
+__name(alertQueueKey, "alertQueueKey");
+function normalizeAlertPrefs(raw) {
+  const d = { enabled: false, leagues: {}, minConfidence: 60, quietHours: { start: null, end: null }, alerts: { highEdge: true, recap: true, lineMoves: true }, moveCents: MOVE_CENTS_DEFAULT, moveCentsHr: MOVE_CENTS_HR_DEFAULT };
+  if (!raw || typeof raw !== "object") return d;
+  d.enabled = raw.enabled === true;
+  if (raw.leagues && typeof raw.leagues === "object") {
+    let n = 0;
+    for (const k of Object.keys(raw.leagues)) {
+      if (n >= 30) break;
+      const name = String(k).slice(0, 20);
+      if (!name) continue;
+      d.leagues[name] = raw.leagues[k] === true;
+      n++;
+    }
+  }
+  const mc = Math.round(Number(raw.minConfidence));
+  d.minConfidence = Number.isFinite(mc) ? Math.min(100, Math.max(50, mc)) : 60;
+  const hhmm = (v) => {
+    const m = /^([01][0-9]|2[0-3]):[0-5][0-9]$/.exec(String(v || ""));
+    return m ? m[0] : null;
+  };
+  const qh = raw.quietHours && typeof raw.quietHours === "object" ? raw.quietHours : {};
+  d.quietHours = { start: hhmm(qh.start), end: hhmm(qh.end) };
+  const at = raw.alerts && typeof raw.alerts === "object" ? raw.alerts : {};
+  d.alerts = { highEdge: at.highEdge !== false, recap: at.recap !== false, lineMoves: at.lineMoves !== false };
+  const mv = Math.round(Number(raw.moveCents));
+  d.moveCents = Number.isFinite(mv) ? Math.min(200, Math.max(5, mv)) : MOVE_CENTS_DEFAULT;
+  const mh = Math.round(Number(raw.moveCentsHr));
+  d.moveCentsHr = Number.isFinite(mh) ? Math.min(200, Math.max(5, mh)) : MOVE_CENTS_HR_DEFAULT;
+  return d;
+}
+__name(normalizeAlertPrefs, "normalizeAlertPrefs");
+function etParts(nowMs) {
+  try {
+    const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+    const parts = {};
+    for (const p of fmt.formatToParts(new Date(nowMs))) parts[p.type] = p.value;
+    return { date: `${parts.year}-${parts.month}-${parts.day}`, mins: (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10) };
+  } catch (err) {
+    const d = new Date(nowMs);
+    return { date: d.toISOString().slice(0, 10), mins: d.getUTCHours() * 60 + d.getUTCMinutes() };
+  }
+}
+__name(etParts, "etParts");
+function inQuietHoursET(qh, nowMs) {
+  const toMin = (v) => {
+    const m = /^([01][0-9]|2[0-3]):([0-5][0-9])$/.exec(String(v || ""));
+    return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+  };
+  const s = toMin(qh && qh.start), e = toMin(qh && qh.end);
+  if (s == null || e == null || s === e) return false;
+  const now = etParts(nowMs).mins;
+  return s < e ? now >= s && now < e : now >= s || now < e;
+}
+__name(inQuietHoursET, "inQuietHoursET");
+function collectInterests(profile, extraPins) {
+  const notify = normalizeAlertPrefs(profile && profile.notify);
+  const leagues = new Set();
+  for (const k of Object.keys(notify.leagues)) if (notify.leagues[k]) leagues.add(String(k).toLowerCase());
+  const pins = [];
+  try {
+    const chats = profile && profile.pins && profile.pins.chats || {};
+    for (const id of Object.keys(chats)) {
+      const t = chats[id] && chats[id].title;
+      if (t) pins.push({ kind: "chat", id, text: String(t) });
+    }
+    const picks = profile && profile.pins && profile.pins.picks || {};
+    for (const key of Object.keys(picks)) {
+      const p = picks[key] || {};
+      if (p.matchup) pins.push({ kind: "pick", key, matchup: String(p.matchup), league: String(p.league || "") });
+    }
+    if (Array.isArray(extraPins)) for (const p of extraPins) if (p && (p.matchup || p.text)) pins.push(p);
+  } catch (err) {}
+  return { leagues, leagueOpen: leagues.size === 0, pins };
+}
+__name(collectInterests, "collectInterests");
+function interestMatches(interests, league, matchup) {
+  const lg = String(league || "").toLowerCase();
+  const leagueOk = !!(interests && (interests.leagueOpen || (lg && interests.leagues.has(lg))));
+  let pinned = false;
+  const m = String(matchup || "").toLowerCase();
+  if (m && interests && Array.isArray(interests.pins)) {
+    for (const p of interests.pins) {
+      const hay = String((p && (p.matchup || p.text)) || "").toLowerCase();
+      if (hay && (hay.includes(m) || m.includes(hay))) { pinned = true; break; }
+    }
+  }
+  return { leagueOk, pinned };
+}
+__name(interestMatches, "interestMatches");
+async function loadAlertQueue(kv, ns) {
+  try {
+    const raw = await kv.get(alertQueueKey(ns));
+    const a = raw ? JSON.parse(raw) : [];
+    return Array.isArray(a) ? a : [];
+  } catch (err) { return []; }
+}
+__name(loadAlertQueue, "loadAlertQueue");
+async function saveAlertQueue(kv, ns, q) {
+  try { await kv.put(alertQueueKey(ns), JSON.stringify(q.slice(-ALERT_QUEUE_CAP)), { expirationTtl: ALERT_TTL }); } catch (err) {}
+}
+__name(saveAlertQueue, "saveAlertQueue");
+async function alertCapReached(kv, ns, dateStr) {
+  try {
+    const n = parseInt(await kv.get(`alertcap:${ns}:${dateStr}`), 10) || 0;
+    return n >= ALERT_DAY_CAP;
+  } catch (err) { return false; }
+}
+__name(alertCapReached, "alertCapReached");
+async function alertCapBump(kv, ns, dateStr) {
+  const key = `alertcap:${ns}:${dateStr}`;
+  try {
+    const n = parseInt(await kv.get(key), 10) || 0;
+    await kv.put(key, String(n + 1), { expirationTtl: 172800 });
+  } catch (err) {}
+}
+__name(alertCapBump, "alertCapBump");
+async function alertDedupeHit(kv, dedupeKey) {
+  if (!dedupeKey) return false;
+  const key = `alertseen:${dedupeKey}`;
+  try {
+    if (await kv.get(key)) return true;
+    await kv.put(key, "1", { expirationTtl: ALERT_DEDUPE_TTL });
+  } catch (err) {}
+  return false;
+}
+__name(alertDedupeHit, "alertDedupeHit");
+async function dispatchAlert(env, ns, alert) {
+  const out = { queued: false, pushed: false, skipped: null };
+  try {
+    if (!env || !ns || !alert || !alert.type) { out.skipped = "bad-request"; return out; }
+    const kv = replicaKv(env);
+    if (!kv) { out.skipped = "no-store"; return out; }
+    let profile = null;
+    try { const raw = await kv.get(`profile:${ns}`); profile = raw ? JSON.parse(raw) : null; } catch (err) { profile = null; }
+    const prefs = normalizeAlertPrefs(profile && profile.notify);
+    if (!prefs.enabled) { out.skipped = "disabled"; return out; }
+    if (!prefs.alerts[alert.type]) { out.skipped = "type-off"; return out; }
+    if (alert.league || alert.matchup) {
+      const hit = interestMatches(collectInterests(profile), alert.league, alert.matchup);
+      if (!hit.leagueOk && !hit.pinned) { out.skipped = "no-interest"; return out; }
+    }
+    if (alert.confidence != null && Number(alert.confidence) < prefs.minConfidence) { out.skipped = "low-confidence"; return out; }
+    if (alert.dedupeKey && await alertDedupeHit(kv, alert.dedupeKey)) { out.skipped = "duplicate"; return out; }
+    const now = Date.now();
+    const today = etParts(now).date;
+    if (await alertCapReached(kv, ns, today)) { out.skipped = "rate-cap"; }
+    const entry = { id: String(alert.dedupeKey || `${alert.type}:${now}`), type: alert.type, title: String(alert.title || "ParlayKings").slice(0, 120), body: String(alert.body || "").slice(0, 500), url: String(alert.url || "/").slice(0, 200), at: now };
+    const q = await loadAlertQueue(kv, ns);
+    q.push(entry);
+    await saveAlertQueue(kv, ns, q);
+    out.queued = true;
+    if (out.skipped === "rate-cap") return out;
+    if (inQuietHoursET(prefs.quietHours, now)) { out.skipped = "quiet-hours"; return out; }
+    let sub = null;
+    try { const raw = await kv.get(pushSubKey(ns)); sub = raw ? JSON.parse(raw) : null; } catch (err) { sub = null; }
+    if (!sub || !sub.endpoint) { out.skipped = "no-subscription"; return out; }
+    await alertCapBump(kv, ns, today);
+    try {
+      const code = await sendPushTicket(env, sub);
+      if (code === 404 || code === 410) {
+        try { await kv.delete(pushSubKey(ns)); } catch (err) {}
+        out.skipped = "subscription-gone";
+        return out;
+      }
+    } catch (err) { out.skipped = "push-failed"; return out; }
+    out.pushed = true;
+    return out;
+  } catch (err) { out.skipped = "error"; return out; }
+}
+__name(dispatchAlert, "dispatchAlert");
+function fmtLinePrice(price) {
+  const n = Number(price);
+  if (!Number.isFinite(n)) return "n/a";
+  return (n > 0 ? "+" : "") + n;
+}
+__name(fmtLinePrice, "fmtLinePrice");
+function buildHighEdgeAlert(pick, line) {
+  const conf = Number(pick.confidence);
+  const confBit = Number.isFinite(conf) ? `${conf}%` : "pick";
+  const lineBit = line && line.winnerPrice != null
+    ? `${shortTeamName(pick.winner)} ${fmtLinePrice(line.winnerPrice)}${line.bookmakerTitle ? ` (${line.bookmakerTitle})` : ""}`
+    : "line unavailable";
+  return {
+    type: "highEdge",
+    league: pick.league,
+    matchup: pick.matchup,
+    confidence: Number.isFinite(conf) ? conf : null,
+    title: `SAM ${confBit}: ${pick.winner}`,
+    body: `Matchup: ${pick.matchup}\nPick: ${pick.winner}${Number.isFinite(conf) ? ` (${conf}%)` : ""}\nLine: ${lineBit}`,
+    url: "/"
+  };
+}
+__name(buildHighEdgeAlert, "buildHighEdgeAlert");
+async function dispatchHighEdgeAlert(env, owner, pick, recordId, replyText) {
+  try {
+    if (!owner || owner === "Unknown" || !pick || !pick.matchup || !pick.winner) return { skipped: "bad-request" };
+    let line = null;
+    try { line = parseOpeningLineFromText(replyText); } catch (err) { line = null; }
+    const alert = buildHighEdgeAlert(pick, line);
+    if (recordId) alert.dedupeKey = `he:${recordId}`;
+    return await dispatchAlert(env, owner, alert);
+  } catch (err) { return { skipped: "error" }; }
+}
+__name(dispatchHighEdgeAlert, "dispatchHighEdgeAlert");
+function groupRecapByLeague(recs, interests) {
+  const groups = {};
+  for (const r of recs || []) {
+    const lg = String(r.league || "");
+    if (!lg) continue;
+    if (!interests.leagueOpen && !interests.leagues.has(lg.toLowerCase())) continue;
+    const g = groups[lg] || (groups[lg] = { league: lg, w: 0, l: 0, p: 0 });
+    const res = String(r.result || "").toLowerCase();
+    if (res === "win") g.w++;
+    else if (res === "loss" || res === "lose") g.l++;
+    else if (res === "push") g.p++;
+  }
+  return Object.values(groups).sort((a, b) => b.w + b.l + b.p - (a.w + a.l + a.p));
+}
+__name(groupRecapByLeague, "groupRecapByLeague");
+function buildRecapAlert(dayLabel, groups) {
+  const list = (groups || []).filter((g) => g.w + g.l + g.p > 0);
+  if (!list.length) return null;
+  let w = 0, l = 0, p = 0;
+  const lines = list.map((g) => {
+    w += g.w; l += g.l; p += g.p;
+    return `${g.league}: ${g.w}-${g.l}${g.p ? ` (${g.p} push)` : ""}`;
+  });
+  return {
+    type: "recap",
+    title: `ParlayKings recap: ${w}-${l}${p ? ` (${p} push)` : ""} ${dayLabel}`,
+    body: lines.join("\n"),
+    url: "/stats"
+  };
+}
+__name(buildRecapAlert, "buildRecapAlert");
+async function fetchGradedRecords(env, sinceDate) {
+  const out = [];
+  try {
+    if (!env.AIRTABLE_API_KEY) return out;
+    for (const t of airtableProviderTargets(env)) {
+      try {
+        const tableId = airtableBetsTableId(env);
+        const params = new URLSearchParams({
+          filterByFormula: `AND(NOT({Result} = 'Pending'), NOT({Result} = ''), DATETIME_FORMAT({Placed Date}, 'YYYY-MM-DD') >= "${sinceDate}")`,
+          pageSize: "100"
+        });
+        ["League", "Result"].forEach((f) => params.append("fields[]", f));
+        for (let page = 0; page < 2; page++) {
+          const res = await fetch(`https://api.airtable.com/v0/${t.baseId}/${encodeURIComponent(tableId)}?${params.toString()}`, {
+            headers: { Authorization: `Bearer ${env.AIRTABLE_API_KEY}` }
+          });
+          if (!res.ok) break;
+          const data = await res.json();
+          for (const r of data.records || []) out.push({ league: r.fields && r.fields.League || "", result: r.fields && r.fields.Result || "" });
+          if (!data.offset) break;
+          params.set("offset", data.offset);
+        }
+      } catch (err) {}
+    }
+  } catch (err) {}
+  return out;
+}
+__name(fetchGradedRecords, "fetchGradedRecords");
+async function loadAlertUsers(env, kv) {
+  const users = [];
+  try {
+    const list = await kv.list({ prefix: "profile:", limit: 100 });
+    for (const k of list && list.keys || []) {
+      try {
+        const ns = String(k.name || "").slice(8);
+        if (!ns) continue;
+        const raw = await kv.get(k.name);
+        const profile = raw ? JSON.parse(raw) : null;
+        const prefs = normalizeAlertPrefs(profile && profile.notify);
+        if (!prefs.enabled) continue;
+        const subRaw = await kv.get(pushSubKey(ns));
+        const sub = subRaw ? JSON.parse(subRaw) : null;
+        if (!sub || !sub.endpoint) continue;
+        users.push({ ns, prefs, interests: collectInterests(profile) });
+      } catch (err) {}
+    }
+  } catch (err) {}
+  return users;
+}
+__name(loadAlertUsers, "loadAlertUsers");
+async function runNightlyRecaps(env, kv) {
+  try {
+    const now = Date.now();
+    const et = etParts(now);
+    if (et.mins < RECAP_HOUR_ET * 60) return;
+    const marker = `recap:done:${et.date}`;
+    try { if (await kv.get(marker)) return; } catch (err) {}
+    try { await kv.put(marker, "1", { expirationTtl: 172800 }); } catch (err) {}
+    const d = new Date(`${et.date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 1);
+    const recs = await fetchGradedRecords(env, d.toISOString().slice(0, 10));
+    const users = await loadAlertUsers(env, kv);
+    for (const u of users) {
+      try {
+        if (!u.prefs.alerts.recap) continue;
+        const alert = buildRecapAlert("last night", groupRecapByLeague(recs, u.interests));
+        if (!alert) continue;
+        alert.dedupeKey = `recap:${u.ns}:${et.date}`;
+        await dispatchAlert(env, u.ns, alert);
+      } catch (err) {}
+    }
+  } catch (err) { console.error("recaps failed:", err.message); }
+}
+__name(runNightlyRecaps, "runNightlyRecaps");
+function movementDirection(logged, current) {
+  try {
+    const a = americanToImplied(logged), b = americanToImplied(current);
+    if (a == null || b == null) return "unknown";
+    if (b - a >= 1) return "toward";
+    if (a - b >= 1) return "against";
+    return "steady";
+  } catch (err) { return "unknown"; }
+}
+__name(movementDirection, "movementDirection");
+function buildLineMoveAlert(pick, logged, current, move, dir) {
+  const team = shortTeamName(pick.winner);
+  const arrow = move > 0 ? `+${move}` : `${move}`;
+  const toward = dir === "toward";
+  return {
+    type: "lineMoves",
+    league: pick.league,
+    matchup: pick.matchup,
+    confidence: Number.isFinite(Number(pick.confidence)) ? Number(pick.confidence) : null,
+    title: toward ? `Steam toward SAM: ${team}` : `Market fading SAM: ${team}`,
+    body: `Matchup: ${pick.matchup}\nSAM pick: ${pick.winner}\nLine: ${fmtLinePrice(logged)} → ${fmtLinePrice(current)} (${arrow}¢)\n${toward ? "Market confirming the SAM pick." : "Market moving away — consider a re-run before gametime."}`,
+    url: "/"
+  };
+}
+__name(buildLineMoveAlert, "buildLineMoveAlert");
+async function getLineColsState(env, kv) {
+  try {
+    const s = await kv.get("linecols:state");
+    if (s === "ok" || s === "no") return s;
+  } catch (err) {}
+  let st = "no";
+  try {
+    const t = airtableProviderTargets(env)[0];
+    if (t && env.AIRTABLE_API_KEY) {
+      const tableId = airtableBetsTableId(env);
+      const params = new URLSearchParams({ pageSize: "1" });
+      params.append("fields[]", LINE_COL_LOGGED);
+      const res = await fetch(`https://api.airtable.com/v0/${t.baseId}/${encodeURIComponent(tableId)}?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${env.AIRTABLE_API_KEY}` }
+      });
+      if (res.ok) st = "ok";
+    }
+  } catch (err) {}
+  try { await kv.put("linecols:state", st, { expirationTtl: 3600 }); } catch (err) {}
+  return st;
+}
+__name(getLineColsState, "getLineColsState");
+async function patchBetRecord(env, baseId, recordId, fields) {
+  try {
+    const tableId = airtableBetsTableId(env);
+    const res = await fetch(`https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableId)}/${recordId}`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${env.AIRTABLE_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ typecast: true, fields })
+    });
+    if (res.ok) return { ok: true };
+    const txt = await res.text();
+    if (res.status === 422 && /UNKNOWN_FIELD/i.test(txt)) return { ok: false, unknownField: true };
+    console.error(`line-track PATCH failed (${res.status}):`, txt.slice(0, 200));
+    return { ok: false };
+  } catch (err) { return { ok: false }; }
+}
+__name(patchBetRecord, "patchBetRecord");
+async function checkRecordMovement(env, kv, rec, users, colsOk) {
+  const f = rec.fields || {};
+  const pick = { matchup: String(f["Bet Label"] || ""), winner: String(f["Picked Winner"] || ""), league: String(f["League"] || ""), eventDate: String(f["Event Date"] || ""), confidence: Number(f["Confidence %"] != null ? Math.round(f["Confidence %"] * 100) : NaN) };
+  if (!pick.matchup || !pick.winner || !pick.league) return;
+  let line = null;
+  try { line = await fetchMarketOddsData(env, pick); } catch (err) { line = null; }
+  if (!line || line.winnerPrice == null) return;
+  const cur = parseInt(line.winnerPrice, 10);
+  if (!Number.isFinite(cur)) return;
+  const rawLogged = parseInt(f[LINE_COL_LOGGED], 10);
+  const logged = Number.isFinite(rawLogged) ? rawLogged : null;
+  let prev = null;
+  try { const s = await kv.get(`linemove:${rec.id}`); if (s) prev = JSON.parse(s); } catch (err) { prev = null; }
+  const move = logged != null ? cur - logged : 0;
+  const moveHr = prev && Number.isFinite(Number(prev.price)) ? cur - Number(prev.price) : 0;
+  const hoursSince = prev && prev.t ? (Date.now() - Number(prev.t)) / 3600000 : 99;
+  try { await kv.put(`linemove:${rec.id}`, JSON.stringify({ t: Date.now(), price: cur }), { expirationTtl: 86400 }); } catch (err) {}
+  if (colsOk === "ok") {
+    const patch = {};
+    if (logged == null) patch[LINE_COL_LOGGED] = cur;
+    patch[LINE_COL_CURRENT] = cur;
+    patch[LINE_COL_CHECK] = new Date().toISOString();
+    patch[LINE_COL_MOVE] = logged != null ? move : 0;
+    const pr = await patchBetRecord(env, rec.baseId, rec.id, patch);
+    if (pr.unknownField) {
+      try { await kv.put("linecols:state", "no", { expirationTtl: 3600 }); } catch (err) {}
+      return;
+    }
+    if (!pr.ok) return;
+  }
+  if (logged == null) return;
+  const dir = movementDirection(logged, cur);
+  if (dir !== "toward" && dir !== "against") return;
+  for (const u of users) {
+    try {
+      if (!u.prefs.alerts.lineMoves) continue;
+      const hit = interestMatches(u.interests, pick.league, pick.matchup);
+      if (!hit.leagueOk && !hit.pinned) continue;
+      const big = Math.abs(move) >= u.prefs.moveCents;
+      const fast = hoursSince <= 1.2 && Math.abs(moveHr) >= u.prefs.moveCentsHr;
+      if (!big && !fast) continue;
+      const cd = `alertmove:${rec.id}:${u.ns}`;
+      let cooling = false;
+      try {
+        cooling = !!(await kv.get(cd));
+        if (!cooling) await kv.put(cd, "1", { expirationTtl: MOVE_COOLDOWN_TTL });
+      } catch (err) {}
+      if (cooling) continue;
+      await dispatchAlert(env, u.ns, { ...buildLineMoveAlert(pick, logged, cur, move, dir), dedupeKey: `mv:${rec.id}:${logged}>${cur}` });
+    } catch (err) {}
+  }
+}
+__name(checkRecordMovement, "checkRecordMovement");
+async function runLineMoveChecks(env, kv) {
+  try {
+    const now = Date.now();
+    let last = 0;
+    try { last = Number(await kv.get("linemove:ts")) || 0; } catch (err) {}
+    if (now - last < LINEMOVE_MIN_MS) return;
+    try { await kv.put("linemove:ts", String(now), { expirationTtl: 7200 }); } catch (err) {}
+    const colsOk = await getLineColsState(env, kv);
+    const baseFields = ["Bet Label", "League", "Picked Winner", "Confidence %", "Event Date", "Result", "Placed Date"];
+    const fields = colsOk === "ok" ? baseFields.concat([LINE_COL_LOGGED, LINE_COL_CURRENT, LINE_COL_CHECK, LINE_COL_MOVE]) : baseFields;
+    const today = todayET();
+    const recs = [];
+    for (const t of airtableProviderTargets(env)) {
+      try {
+        const tableId = airtableBetsTableId(env);
+        const params = new URLSearchParams({
+          filterByFormula: `AND({Result} = 'Pending', DATETIME_FORMAT({Event Date}, 'YYYY-MM-DD') >= "${today}")`,
+          pageSize: "25"
+        });
+        fields.forEach((fl) => params.append("fields[]", fl));
+        const res = await fetch(`https://api.airtable.com/v0/${t.baseId}/${encodeURIComponent(tableId)}?${params.toString()}`, {
+          headers: { Authorization: `Bearer ${env.AIRTABLE_API_KEY}` }
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        for (const r of data.records || []) {
+          recs.push({ baseId: t.baseId, id: r.id, fields: r.fields || {} });
+          if (recs.length >= 25) break;
+        }
+      } catch (err) {}
+      if (recs.length >= 25) break;
+    }
+    if (!recs.length) return;
+    const users = await loadAlertUsers(env, kv);
+    if (!users.length) {
+      if (colsOk === "ok") for (const r of recs) { try { await checkRecordMovement(env, kv, r, [], colsOk); } catch (err) {} }
+      return;
+    }
+    for (const r of recs) {
+      try { await checkRecordMovement(env, kv, r, users, colsOk); } catch (err) {}
+    }
+  } catch (err) { console.error("linemove failed:", err.message); }
+}
+__name(runLineMoveChecks, "runLineMoveChecks");
+async function runAlertPass(env) {
+  const kv = replicaKv(env);
+  if (!kv) return;
+  try { await runNightlyRecaps(env, kv); } catch (err) { console.error("recap pass failed:", err.message); }
+  try { await runLineMoveChecks(env, kv); } catch (err) { console.error("linemove pass failed:", err.message); }
+}
+__name(runAlertPass, "runAlertPass");
 async function processBgJobs(env, ctx) {
   const kv = replicaKv(env);
   if (!kv) return;
@@ -13749,12 +14347,31 @@ var SW_JS = [
   "        if (cl[k].visibilityState === 'visible') return;",
   "      }",
   "    } catch (e) {}",
+  "    var alerts = [];",
+  "    try {",
+  "      var ares = await fetch('/api/alerts/pending', { credentials: 'same-origin' });",
+  "      if (ares.ok) { var adata = await ares.json(); alerts = Array.isArray(adata) ? adata : []; }",
+  "    } catch (e) {}",
   "    var body = 'Your prediction is ready - tap to see it.';",
   "    if (job && job.status === 'failed') body = 'Your background prediction hit a snag - open the app to retry.';",
   "    var tag = (job && job.id) || 'pk-ready';",
   "    var url = job ? ('/?job=' + encodeURIComponent(job.id)) : '/';",
+  "    var alertsOnly = !job && alerts.length > 0;",
+  "    if (!alertsOnly) {",
+  "      try {",
+  "        await self.registration.showNotification('ParlayKings', { body: body, icon: '/icon.jpg', badge: '/icon.jpg', tag: tag, data: { url: url } });",
+  "      } catch (e) {}",
+  "    }",
+  "    var shown = [];",
+  "    for (var ai = 0; ai < alerts.length; ai++) {",
+  "      try {",
+  "        var a = alerts[ai] || {};",
+  "        await self.registration.showNotification(a.title || 'ParlayKings', { body: a.body || '', icon: '/icon.jpg', badge: '/icon.jpg', tag: 'pk-alert-' + (a.id || ai), data: { url: a.url || '/' } });",
+  "        if (a.id) shown.push(a.id);",
+  "      } catch (e) {}",
+  "    }",
   "    try {",
-  "      await self.registration.showNotification('ParlayKings', { body: body, icon: '/icon.jpg', badge: '/icon.jpg', tag: tag, data: { url: url } });",
+  "      if (shown.length) await fetch('/api/alerts/ack', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: shown }) });",
   "    } catch (e) {}",
   "  })());",
   "});",
@@ -13780,6 +14397,7 @@ var ai_worker_current_default = {
       await processBgJobs(env, ctx);
       await gradeAllModelBets(env);
       await seedBetsReplicaFromAirtable(env);
+      await runAlertPass(env);
     })());
   },
   async fetch(request, env, ctx) {
@@ -14919,7 +15537,7 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
   __name(parseImageDimensions, "parseImageDimensions");
   __name2(parseImageDimensions, "parseImageDimensions");
   function sanitizeNotifyPrefs(input) {
-    const d = { enabled: false, leagues: {}, minConfidence: 60, quietHours: { start: null, end: null } };
+    const d = { enabled: false, leagues: {}, minConfidence: 60, quietHours: { start: null, end: null }, alerts: { highEdge: true, recap: true, lineMoves: true }, moveCents: 25, moveCentsHr: 15 };
     if (!input || typeof input !== "object") return d;
     d.enabled = input.enabled === true;
     if (input.leagues && typeof input.leagues === "object") {
@@ -14940,6 +15558,12 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
     };
     const qh = input.quietHours && typeof input.quietHours === "object" ? input.quietHours : {};
     d.quietHours = { start: hhmm(qh.start), end: hhmm(qh.end) };
+    const at = input.alerts && typeof input.alerts === "object" ? input.alerts : {};
+    d.alerts = { highEdge: at.highEdge !== false, recap: at.recap !== false, lineMoves: at.lineMoves !== false };
+    const smv = Math.round(Number(input.moveCents));
+    d.moveCents = Number.isFinite(smv) ? Math.min(200, Math.max(5, smv)) : 25;
+    const smh = Math.round(Number(input.moveCentsHr));
+    d.moveCentsHr = Number.isFinite(smh) ? Math.min(200, Math.max(5, smh)) : 15;
     return d;
   }
   __name(sanitizeNotifyPrefs, "sanitizeNotifyPrefs");
@@ -15055,6 +15679,29 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
       });
     }
+    if (url.pathname === "/api/alerts/pending" && request.method === "GET") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      const alerts = await loadAlertQueue(convosKv, convosNs);
+      return new Response(JSON.stringify(alerts), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
+    if (url.pathname === "/api/alerts/ack" && request.method === "POST") {
+      if (!convosAuthed) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+      }
+      let abody = null;
+      try { abody = await request.json(); } catch (err) { abody = null; }
+      const ids = new Set(Array.isArray(abody && abody.ids) ? abody.ids.filter((x) => typeof x === "string").map((x) => x.slice(0, 120)) : []);
+      const queue = await loadAlertQueue(convosKv, convosNs);
+      const kept = queue.filter((e) => e && !ids.has(e.id));
+      await saveAlertQueue(convosKv, convosNs, kept);
+      return new Response(JSON.stringify({ ok: true, remaining: kept.length }), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
     if (url.pathname === "/api/pins" && request.method === "GET") {
       if (!convosAuthed) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
@@ -15070,7 +15717,29 @@ ${urls.map((p) => `  <url><loc>https://parlaykings.net${p === "/" ? "/" : p}</lo
       const picks = Object.keys((profile.pins && profile.pins.picks) || {})
         .map((key) => ({ key, ...profile.pins.picks[key] }))
         .sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
-      return new Response(JSON.stringify({ chats, picks }), {
+      const pinLines = {};
+      try {
+        const pinToday = todayET();
+        const pinJobs = chats.slice(0, 20).map((pc) => (async () => {
+          try {
+            const pinRaw = await convosKv.get(convoKeyFor(pc.id));
+            const pinConvo = pinRaw ? JSON.parse(pinRaw) : null;
+            const pinTurns = (pinConvo && pinConvo.turns) || [];
+            let pinPick = null;
+            for (let pi = pinTurns.length - 1; pi >= 0; pi--) {
+              const ptp = pinTurns[pi] && pinTurns[pi].pick;
+              if (ptp && ptp.matchup && ptp.winner && ptp.league) { pinPick = ptp; break; }
+            }
+            if (!pinPick) return;
+            const pinDay = String(pinPick.eventDate || "").slice(0, 10);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(pinDay) && pinDay < pinToday) return;
+            const pinLine = await moneylineForPick(env, convosKv, pinPick);
+            if (pinLine) pinLines[pc.id] = pinLine;
+          } catch (err) {}
+        })());
+        await Promise.all(pinJobs);
+      } catch (err) {}
+      return new Response(JSON.stringify({ chats, picks, lines: pinLines }), {
         headers: { "Content-Type": "application/json", "Cache-Control": "no-store" }
       });
     }
@@ -15490,9 +16159,15 @@ ${sim.why}`;
           const oddsSuffix = await fetchMarketOdds(env, pick);
           replyWithOdds = oddsSuffix ? cleanText + oddsSuffix : cleanText;
           if (isSlateRun) {
-            await logBetToAirtable(env, pick, message, actualProvider, session?.username || "Unknown", replyWithOdds);
+            const _logRes = await logBetToAirtable(env, pick, message, actualProvider, session?.username || "Unknown", replyWithOdds);
+            if (_logRes && _logRes.logged) ctx.waitUntil(dispatchHighEdgeAlert(env, session?.username || "Unknown", pick, _logRes.recordId, replyWithOdds));
           } else {
-            ctx.waitUntil(logBetToAirtable(env, pick, message, actualProvider, session?.username || "Unknown", replyWithOdds));
+            ctx.waitUntil((async () => {
+              try {
+                const _logRes = await logBetToAirtable(env, pick, message, actualProvider, session?.username || "Unknown", replyWithOdds);
+                if (_logRes && _logRes.logged) await dispatchHighEdgeAlert(env, session?.username || "Unknown", pick, _logRes.recordId, replyWithOdds);
+              } catch (_alertErr) {}
+            })());
           }
         } else if (alreadyLoggedMatch) {
           replyWithOdds = await appendLineMovementIfAvailable(env, alreadyLoggedMatch, cleanText);
@@ -16691,6 +17366,26 @@ ${shareMetaTags()}
   #profile-btn svg { fill: #D4AF37; }
   #profile-btn:hover { border-color: #F4D03F; background: rgba(212,175,55,0.16); }
   #profile-btn.foot-left { order: -1; margin-right: auto; }
+  .books-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 398; writing-mode: vertical-rl; padding: 14px 7px; border: 1px solid #F4D03F; border-right: none; border-radius: 8px 0 0 8px; background: linear-gradient(135deg, #F4D03F, #D4AF37 55%, #C9A227); color: #1A082C; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; cursor: pointer; }
+  body.books-open .books-tab { display: none; }
+  .books-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 399; }
+  .books-backdrop[hidden] { display: none; }
+  .books-drawer { position: fixed; top: 0; bottom: 0; right: 0; width: min(340px, 88vw); background: #1A082C; border-left: 1px solid rgba(212,175,55,0.35); z-index: 400; transform: translateX(105%); transition: transform 0.25s ease; display: flex; flex-direction: column; }
+  body.books-open .books-drawer { transform: none; }
+  .books-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px; background: rgba(212, 175, 55, 0.06); }
+  .books-title { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #F4D03F; }
+  .books-close { background: none; border: 1px solid #2A2A2A; border-radius: 8px; color: #d8dce3; font-size: 16px; line-height: 1; width: 30px; height: 30px; cursor: pointer; }
+  .books-sub { padding: 0 16px 10px; font-size: 12px; color: #8a8f98; }
+  .books-list { display: flex; flex-direction: column; gap: 8px; padding: 0 12px; overflow-y: auto; }
+  .book-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid rgba(212,175,55,0.14); border-radius: 10px; background: rgba(255,255,255,0.02); text-decoration: none; }
+  .book-row:hover { background: rgba(212,175,55,0.08); border-color: rgba(212,175,55,0.45); }
+  .book-mark { width: 38px; height: 38px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; letter-spacing: 0.02em; color: #fff; flex-shrink: 0; }
+  .book-name { font-size: 14px; font-weight: 700; color: #F5F5F7; }
+  .book-odds { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: #E0B84C; }
+  .book-odds:empty { display: none; }
+  .books-rg { margin-top: auto; padding: 14px 16px; font-size: 11px; line-height: 1.5; color: #8a8f98; border-top: 1px solid rgba(212,175,55,0.2); }
+  .books-rg a { color: #D4AF37; }
+  @media (prefers-reduced-motion: reduce) { .books-drawer { transition: none; } }
   .foot-stack { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
   .foot-cap { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8a8f98; line-height: 1; white-space: nowrap; cursor: pointer; }
   .foot-cap.on { color: #D4AF37; }
@@ -17836,6 +18531,7 @@ ${shareMetaTags()}
   </nav>
 </div>
 
+${sportsbookDrawerHtml()}
 <div class="disclaimer-gate hidden" id="disclaimer-gate">
   <div class="disclaimer-card">
     <img src="data:image/jpeg;base64,${FAVICON_BASE64}" alt="Parlay Kings" class="disclaimer-icon">
@@ -18152,7 +18848,7 @@ ${shareMetaTags()}
     if (d.paywall) {
       addPaywallMsg(d);
     } else {
-      if (d.thinking) renderReasoning(d.thinking);
+      try { if (d.thinking) renderReasoning(d.thinking); } catch (e) {}
       await typeMsg(d.reply || "No response.", j.message, d.provider);
     }
     conversationHistory.push({ user: j.message, reply: d.reply || "", thinking: d.thinking || "" });
@@ -18297,6 +18993,19 @@ ${shareMetaTags()}
     if (d.classList.contains('open')) closeChatsDrawer(); else openChatsDrawer();
   }
   var pinsCache = { chats: {}, picks: {} };
+  var pinLinesCache = {};
+  function applyPinLines() {
+    try {
+      const ul = document.getElementById('convo-list');
+      if (!ul) return;
+      ul.querySelectorAll('li[data-convo-id]').forEach((li) => {
+        const line = pinLinesCache[li.dataset.convoId];
+        if (!line) return;
+        const d = li.querySelector('.d');
+        if (d) d.textContent = line;
+      });
+    } catch (err) {}
+  }
   async function loadPins() {
     try {
       const res = await fetch(convosUrl('/api/pins'));
@@ -18307,6 +19016,8 @@ ${shareMetaTags()}
       const picks = {};
       (data.picks || []).forEach((p) => { if (p.key) picks[p.key] = true; });
       pinsCache = { chats, picks };
+      try { pinLinesCache = (data.lines && typeof data.lines === 'object') ? data.lines : {}; } catch (err) { pinLinesCache = {}; }
+      applyPinLines();
     } catch (err) {}
     return pinsCache;
   }
@@ -18341,6 +19052,9 @@ ${shareMetaTags()}
     const leagues = (notify && notify.leagues) || {};
     const minConf = (notify && notify.minConfidence != null) ? notify.minConfidence : 60;
     const qh = (notify && notify.quietHours) || {};
+    const aTypes = (notify && notify.alerts) || {};
+    const mvCents = (notify && notify.moveCents != null) ? notify.moveCents : 25;
+    const mvCentsHr = (notify && notify.moveCentsHr != null) ? notify.moveCentsHr : 15;
     const stored = Object.keys(leagues);
     const all = PROFILE_LEAGUES.slice();
     stored.forEach((l) => { if (all.indexOf(l) < 0) all.push(l); });
@@ -18366,6 +19080,11 @@ ${shareMetaTags()}
       + '<div class="profile-section">Leagues</div>'
       + '<div class="profile-leagues">' + boxes + '</div>'
       + '<div class="profile-row"><label for="pf-minConf">Only picks at or above</label><input type="number" id="pf-minConf" min="50" max="100" value="' + profileEsc(minConf) + '"><span>%</span></div>'
+      + '<div class="profile-section">Alert types</div>'
+      + '<div class="profile-row"><label><input type="checkbox" id="pf-aHighEdge"' + (aTypes.highEdge !== false ? ' checked' : '') + '> High-edge pick alerts</label></div>'
+      + '<div class="profile-row"><label><input type="checkbox" id="pf-aRecap"' + (aTypes.recap !== false ? ' checked' : '') + '> Nightly results recap</label></div>'
+      + '<div class="profile-row"><label><input type="checkbox" id="pf-aMoves"' + (aTypes.lineMoves !== false ? ' checked' : '') + '> Line-movement intel</label></div>'
+      + '<div class="profile-row"><label for="pf-moveCents">Line move alert at</label><input type="number" id="pf-moveCents" min="5" max="200" value="' + profileEsc(mvCents) + '"><span>¢ or </span><input type="number" id="pf-moveCentsHr" min="5" max="200" value="' + profileEsc(mvCentsHr) + '"><span>¢/hr</span></div>'
       + '<div class="profile-section">Quiet hours</div>'
       + '<div class="profile-row"><label for="pf-qStart">From</label><input type="time" id="pf-qStart" value="' + profileEsc(qh.start || '') + '"><label for="pf-qEnd">To</label><input type="time" id="pf-qEnd" value="' + profileEsc(qh.end || '') + '"></div>'
       + '<div class="profile-status" id="pf-status"></div>'
@@ -18428,7 +19147,10 @@ ${shareMetaTags()}
             enabled: gate.querySelector('#pf-nEnabled').checked === true,
             leagues,
             minConfidence: Number(gate.querySelector('#pf-minConf').value),
-            quietHours: { start: gate.querySelector('#pf-qStart').value || null, end: gate.querySelector('#pf-qEnd').value || null }
+            quietHours: { start: gate.querySelector('#pf-qStart').value || null, end: gate.querySelector('#pf-qEnd').value || null },
+            alerts: { highEdge: gate.querySelector('#pf-aHighEdge').checked === true, recap: gate.querySelector('#pf-aRecap').checked === true, lineMoves: gate.querySelector('#pf-aMoves').checked === true },
+            moveCents: Number(gate.querySelector('#pf-moveCents').value),
+            moveCentsHr: Number(gate.querySelector('#pf-moveCentsHr').value)
           },
           settings: { displayName: gate.querySelector('#pf-name').value || '' }
         };
@@ -18549,6 +19271,7 @@ ${shareMetaTags()}
         const t = document.createElement('span');
         t.className = 't';
         t.textContent = c.title || 'Untitled chat';
+        li.dataset.convoId = c.id;
         const d = document.createElement('span');
         d.className = 'd';
         try { d.textContent = new Date(c.updatedAt).toLocaleDateString(); } catch (err) { d.textContent = ''; }
@@ -18590,6 +19313,7 @@ ${shareMetaTags()}
         if (pinnedChats.length) renderSection('All chats');
         otherChats.forEach(renderConvoRow);
       }
+      applyPinLines();
       return convos;
     } catch (err) { return []; }
   }
@@ -18635,7 +19359,7 @@ ${shareMetaTags()}
   async function openConvo(id) {
     try {
       const res = await fetch(convosUrl('/api/convos/' + encodeURIComponent(id)));
-      if (!res.ok) return;
+      if (!res.ok) return false;
       const convo = await res.json();
       convoId = convo.id;
       await loadPins();
@@ -18644,8 +19368,10 @@ ${shareMetaTags()}
       (convo.turns || []).forEach((t) => { addMsg('user', t.user); if (t.thinking) renderReasoning(t.thinking); const div = addMsg('ai', t.reply); if (div && typeof addMessageActions === 'function') { let pinCtx = null; try { if (t.pick && t.at && convo && convo.id) { const key = convo.id + ':' + t.at; pinCtx = { key, pinned: !!(pinsCache.picks && pinsCache.picks[key]), entry: { convoId: convo.id, at: t.at, matchup: t.pick.matchup, winner: t.pick.winner, confidence: t.pick.confidence, league: t.pick.league, eventDate: t.pick.eventDate } }; } } catch (err) { pinCtx = null; } addMessageActions(div, t.reply, t.user, t.provider || t.model || null, pinCtx); } });
       closeChatsDrawer();
       loadConvoList();
-    } catch (err) {}
+      return true;
+    } catch (err) { return false; }
   }
+  loadPins();
   loadConvoList();
   paintNotifyBtn();
   refreshFootAvatar();
@@ -18661,20 +19387,33 @@ ${shareMetaTags()}
     try {
       const qj = new URLSearchParams(location.search).get("job");
       if (qj && /^[A-Za-z0-9-]{1,64}$/.test(qj)) {
+        try { window.history.replaceState(null, "", window.location.pathname); } catch (e) {}
         fetch("/api/job?id=" + encodeURIComponent(qj), { headers: { "Cache-Control": "no-store" } }).then(function(r) {
           return r.ok ? r.json() : null;
         }).then(function(j) {
-          if (j && j.id) {
-            if (j.convoId) convoId = j.convoId;
-            if ((j.status === "done" || j.status === "failed") && !seenBgJobs[j.id]) {
-              seenBgJobs[j.id] = 1;
-              addMsg("user", j.message);
-              renderBgJob(j).then(function() { renderedBgJobs[j.id] = 1; }).catch(function() {});
-            } else {
-              kick();
-            }
+          if (!j || !j.id) {
+            addMsg("ai", "That prediction isn't reachable here (it may have expired, or you're signed in as a different user). Open chat history to find it.");
+            return;
           }
-        }).catch(function() {});
+          if (j.convoId) convoId = j.convoId;
+          if (j.status === "done" || j.status === "failed") {
+            seenBgJobs[j.id] = 1;
+            (async function() {
+              let opened = false;
+              if (j.convoId) { try { opened = await openConvo(j.convoId); } catch (e) { opened = false; } }
+              if (!opened) {
+                try { addMsg("user", j.message); } catch (e) {}
+                try { await renderBgJob(j); } catch (e) {}
+              }
+              renderedBgJobs[j.id] = 1;
+            })();
+          } else {
+            if (j.convoId) { try { openConvo(j.convoId); } catch (e) {} }
+            kick();
+          }
+        }).catch(function() {
+          addMsg("ai", "Couldn't load that prediction — open chat history to find it.");
+        });
       }
       let hasBg = false;
       try { hasBg = localStorage.getItem("pk_bg") === "1"; } catch (e) {}

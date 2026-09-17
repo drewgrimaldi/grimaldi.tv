@@ -12,6 +12,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8
 function extract(name) {
   let start = src.indexOf('function ' + name + '(');
   if (start < 0) throw new Error('function missing from bundle: ' + name);
+  if (src.slice(start - 6, start) === 'async ') start -= 6;
   let p = src.indexOf('(', start), pd = 0, qi = p;
   for (; qi < src.length; qi++) {
     if (src[qi] === '(') pd++;
@@ -32,9 +33,22 @@ for (const v of ['var MAX_CHAT_PINS', 'var MAX_PICK_PINS']) {
 }
 for (const fn of ['profileKeyFor', 'defaultUserProfile', 'normalizeUserProfile',
   'sanitizeChatPinTitle', 'sanitizePickPin', 'pickPinKey',
-  'pinChatPin', 'unpinChatPin', 'pinPickPin', 'unpinPickPin', 'prunePinsForConvo']) {
+  'pinChatPin', 'unpinChatPin', 'pinPickPin', 'unpinPickPin', 'prunePinsForConvo',
+  'shortTeamName', 'formatAmerican', 'formatMoneyline', 'lineCacheKey', 'moneylineForPick']) {
   eval(extract(fn));
 }
+
+// Stub network + KV for the pinned-lines test.
+let oddsCalls = 0;
+async function fetchMarketOddsData(env, pick) {
+  oddsCalls++;
+  return { winnerPrice: -155, otherPrice: 135, otherName: 'Athletics' };
+}
+const lineStore = {};
+const fakeLineKv = {
+  get: async (k) => (k in lineStore ? lineStore[k] : null),
+  put: async (k, v) => { lineStore[k] = v; }
+};
 
 let pass = 0, fail = 0;
 function eq(a, b, msg) {
@@ -42,7 +56,7 @@ function eq(a, b, msg) {
   else { fail++; console.log('FAIL: ' + msg + ' (got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b) + ')'); }
 }
 
-(function () {
+(async function () {
   // Schema: versioned, pins plus reserved notify/settings sections.
   eq(profileKeyFor('drew'), 'profile:drew', 'profile key namespaced by user');
   eq(profileKeyFor('g-1234'), 'profile:g-1234', 'profile key works for guest ns');
@@ -119,6 +133,30 @@ function eq(a, b, msg) {
   eq(src.includes('togglePickPin(pinCtx.entry, pinCtx.pinned)'), true, 'message rows toggle pick pins');
   eq(src.includes('pick: turnPick'), true, 'client sends pick on save');
 
+  // Pinned chats show the current moneyline instead of the date.
+  eq(shortTeamName('Tampa Bay Rays'), 'Rays', 'short name takes last word');
+  eq(shortTeamName('Athletics'), 'Athletics', 'single-word name intact');
+  eq(formatAmerican(135), '+135', 'positive price gains a plus');
+  eq(formatAmerican(-155), '-155', 'negative price unchanged');
+  eq(formatAmerican(0), '0', 'zero price passes through');
+  eq(formatMoneyline('Tampa Bay Rays', -155, 'Athletics', 135), 'Rays -155 | Athletics +135', 'moneyline formats pick-first');
+  eq(lineCacheKey('Tampa Bay Rays vs Athletics'), 'linecache:tampa-bay-rays-vs-athletics', 'line cache key stable');
+  const testPick = { matchup: 'Tampa Bay Rays vs Athletics', winner: 'Tampa Bay Rays', league: 'mlb' };
+  const testLine = await moneylineForPick({}, fakeLineKv, testPick);
+  eq(testLine, 'Rays -155 | Athletics +135', 'pinned line resolves from odds');
+  eq(oddsCalls, 1, 'odds fetched once');
+  eq(await moneylineForPick({}, fakeLineKv, testPick), testLine, 'repeat lookup served from KV cache');
+  eq(oddsCalls, 1, 'cache prevents refetch');
+  eq(await moneylineForPick({}, fakeLineKv, { matchup: 'x' }), null, 'incomplete pick returns null');
+  eq(src.includes('lines: pinLines'), true, 'pins endpoint returns a lines map');
+  eq(src.includes('moneylineForPick(env, convosKv, pinPick)'), true, 'pins endpoint resolves each pinned chat');
+  eq(src.includes('li.dataset.convoId = c.id;'), true, 'history rows carry convo ids');
+  eq(src.includes('applyPinLines();'), true, 'lines applied after pins and list render');
+  eq(src.includes('loadPins();\n  loadConvoList();'), true, 'init loads pins alongside list so lines replace dates');
+  eq(src.includes('dates.join("-")'), false, 'no ESPN date-range URL (ESPN 400s on ranges)');
+  eq(src.includes('scoreboard?dates=${day}'), true, 'pinned lines fetch per-day scoreboards');
+  eq(src.includes('Math.abs(numSpread) <= 35'), true, 'spread fallback skips moneyline-shaped details');
+
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
-})();
+})().catch((e) => { console.error('FAIL: harness threw: ' + (e && e.message)); process.exit(1); });

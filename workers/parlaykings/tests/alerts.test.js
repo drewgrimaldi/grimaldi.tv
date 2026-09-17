@@ -1,0 +1,131 @@
+// v1 notification dispatcher: prefs, quiet hours, interests, builders, wiring.
+//
+// Tests the REAL bundle functions by extracting them from ../src/index.js
+// (never a copy). Runs under plain node, no dependencies.
+const fs = require('fs');
+const path = require('path');
+
+const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.js'), 'utf8');
+
+function extract(name) {
+  let start = src.indexOf('function ' + name + '(');
+  if (start < 0) throw new Error('function missing from bundle: ' + name);
+  if (src.slice(start - 6, start) === 'async ') start -= 6;
+  let p = src.indexOf('(', start), pd = 0, qi = p;
+  for (; qi < src.length; qi++) {
+    if (src[qi] === '(') pd++;
+    if (src[qi] === ')') { pd--; if (!pd) break; }
+  }
+  let i = src.indexOf('{', qi), depth = 0;
+  for (; i < src.length; i++) {
+    if (src[i] === '{') depth++;
+    if (src[i] === '}') { depth--; if (!depth) break; }
+  }
+  return src.slice(start, i + 1);
+}
+
+for (const v of ['var MOVE_CENTS_DEFAULT', 'var MOVE_CENTS_HR_DEFAULT']) {
+  const s = src.indexOf(v);
+  if (s < 0) throw new Error('bundle constant missing: ' + v);
+  eval(src.slice(s, src.indexOf(';', s) + 1));
+}
+for (const fn of ['normalizeAlertPrefs', 'etParts', 'inQuietHoursET',
+  'collectInterests', 'interestMatches', 'fmtLinePrice',
+  'buildHighEdgeAlert', 'groupRecapByLeague', 'buildRecapAlert',
+  'movementDirection', 'buildLineMoveAlert',
+  'shortTeamName', 'americanToImplied', 'parseAmericanPrice', 'parseOpeningLineFromText']) {
+  eval(extract(fn));
+}
+
+let pass = 0, fail = 0;
+function eq(a, b, msg) {
+  if (a === b) { pass++; console.log('ok: ' + msg); }
+  else { fail++; console.log('FAIL: ' + msg + ' (got ' + JSON.stringify(a) + ', want ' + JSON.stringify(b) + ')'); }
+}
+
+(async function () {
+  // Prefs: safe defaults, never crash on garbage, per-user tunables clamped.
+  const d = normalizeAlertPrefs(null);
+  eq(d.enabled, false, 'prefs default to disabled (no push without opt-in)');
+  eq(d.alerts.highEdge && d.alerts.recap && d.alerts.lineMoves, true, 'alert types default on');
+  eq(d.moveCents, 25, 'default overall move threshold 25c');
+  eq(d.moveCentsHr, 15, 'default hourly move threshold 15c');
+  eq(normalizeAlertPrefs({ moveCents: 500 }).moveCents, 200, 'move threshold capped');
+  eq(normalizeAlertPrefs({ moveCents: 1 }).moveCents, 5, 'move threshold floored');
+  eq(normalizeAlertPrefs({ moveCentsHr: 'fast' }).moveCentsHr, 15, 'non-numeric hourly defaulted');
+  eq(normalizeAlertPrefs({ alerts: { recap: false } }).alerts.recap, false, 'alert type opt-out sticks');
+  eq(normalizeAlertPrefs({ alerts: { recap: false } }).alerts.highEdge, true, 'other types stay on');
+  eq(normalizeAlertPrefs({ minConfidence: 30 }).minConfidence, 50, 'legacy threshold clamp intact');
+
+  // Quiet hours: ET, overnight wrap, unset means always send.
+  const T = (y, mo, dd, h, mi) => Date.UTC(y, mo, dd, h, mi);
+  eq(inQuietHoursET({ start: '22:00', end: '07:00' }, T(2026, 0, 15, 4, 0)), true, 'overnight quiet at 23:00 ET');
+  eq(inQuietHoursET({ start: '22:00', end: '07:00' }, T(2026, 0, 15, 17, 0)), false, 'midday not quiet');
+  eq(inQuietHoursET({ start: '09:00', end: '17:00' }, T(2026, 0, 15, 14, 0)), true, 'daytime quiet at 09:00 ET');
+  eq(inQuietHoursET({ start: '09:00', end: '17:00' }, T(2026, 0, 15, 22, 0)), false, 'daytime quiet over at 17:00 ET');
+  eq(inQuietHoursET({ start: null, end: null }, T(2026, 0, 15, 4, 0)), false, 'unset quiet hours never block');
+  eq(inQuietHoursET({ start: '25:99', end: 'x' }, T(2026, 0, 15, 4, 0)), false, 'bad quiet times never block');
+
+  // Interests: league prefs plus pins; empty prefs mean open to all leagues.
+  const open = collectInterests({ notify: { enabled: true }, pins: { chats: {}, picks: {} } });
+  eq(open.leagueOpen, true, 'no league prefs means open to all');
+  const scoped = collectInterests({
+    notify: { enabled: true, leagues: { MLB: true, NFL: false } },
+    pins: { chats: { c1: { title: 'Padres vs Rockies' } }, picks: { 'c2:9': { matchup: 'Lakers vs Celtics', league: 'NBA' } } }
+  });
+  eq(scoped.leagueOpen, false, 'any league pref closes open mode');
+  eq(interestMatches(scoped, 'MLB', 'Yankees vs Red Sox').leagueOk, true, 'league pref matches');
+  eq(interestMatches(scoped, 'NHL', 'Rangers vs Devils').leagueOk, false, 'other league excluded');
+  eq(interestMatches(scoped, 'NHL', 'Rangers vs Devils').pinned, false, 'unpinned matchup not pinned');
+  eq(interestMatches(scoped, 'WNBA', 'Padres vs Rockies').pinned, true, 'pinned chat title matches by text');
+  eq(interestMatches(scoped, 'NBA', 'Lakers vs Celtics').pinned, true, 'pinned pick matches by matchup');
+  eq(interestMatches(collectInterests(null), 'MLB', 'A vs B').leagueOk, true, 'missing profile degrades to open');
+
+  // Builders: rich, organized, market-intel framing (never bet tracking).
+  const he = buildHighEdgeAlert(
+    { matchup: 'Padres vs Rockies', winner: 'San Diego Padres', confidence: 78, league: 'MLB' },
+    { winnerPrice: -167, bookmakerTitle: 'DraftKings' });
+  eq(he.type, 'highEdge', 'high-edge type set');
+  eq(he.title.includes('78%') && he.title.includes('San Diego Padres'), true, 'high-edge title carries conf and pick');
+  eq(he.body.includes('Padres vs Rockies') && he.body.includes('-167'), true, 'high-edge body carries matchup and line');
+  const heNoLine = buildHighEdgeAlert({ matchup: 'A vs B', winner: 'A', confidence: 60, league: 'X' }, null);
+  eq(heNoLine.body.includes('unavailable'), true, 'missing line degrades instead of crashing');
+
+  const groups = groupRecapByLeague(
+    [{ league: 'MLB', result: 'Win' }, { league: 'MLB', result: 'Loss' }, { league: 'NFL', result: 'Win' }, { league: '', result: 'Win' }],
+    { leagues: new Set(['mlb']), leagueOpen: false, pins: [] });
+  eq(groups.length, 1, 'recap scoped to leagues of interest');
+  eq(groups[0].w === 1 && groups[0].l === 1, true, 'recap counts wins and losses');
+  const rc = buildRecapAlert('last night', groups);
+  eq(rc.title.includes('1-1') && rc.body.includes('MLB: 1-1'), true, 'recap alert formats organized lines');
+  eq(buildRecapAlert('last night', []), null, 'empty recap skipped (no pointless push)');
+
+  eq(movementDirection(-167, -195), 'toward', 'shortening price is toward the pick');
+  eq(movementDirection(-167, -140), 'against', 'drifting price is against the pick');
+  eq(movementDirection(-110, -110), 'steady', 'flat line is steady');
+  const mv = buildLineMoveAlert(
+    { matchup: 'Padres vs Rockies', winner: 'San Diego Padres', confidence: 72, league: 'MLB' }, -167, -195, -28, 'toward');
+  eq(mv.type, 'lineMoves', 'movement type set');
+  eq(mv.title.includes('Steam'), true, 'toward move framed as steam');
+  eq(mv.body.includes('-167') && mv.body.includes('-195') && mv.body.includes('28'), true, 'movement body shows logged, current, cents');
+  eq(mv.body.includes('your bet') || mv.body.includes('Your bet'), false, 'movement never framed as bet tracking');
+  const mvAgainst = buildLineMoveAlert(
+    { matchup: 'Padres vs Rockies', winner: 'San Diego Padres', confidence: 72, league: 'MLB' }, -167, -130, 37, 'against');
+  eq(mvAgainst.body.includes('re-run'), true, 'against move suggests a re-run');
+
+  // Wiring: single choke point, routes, cron, log hook, sw pull, columns.
+  eq(src.includes('async function dispatchAlert(env, ns, alert)'), true, 'dispatcher is the single send choke point');
+  eq(src.includes('sendPushTicket(env, sub)') && src.includes('await dispatchAlert(env, u.ns'), true, 'all alert pushes flow through the dispatcher');
+  eq(src.includes('url.pathname === "/api/alerts/pending"'), true, 'pending-alerts route present');
+  eq(src.includes('url.pathname === "/api/alerts/ack"'), true, 'alert-ack route present');
+  eq(src.includes('await runAlertPass(env);'), true, 'cron runs the alert pass');
+  eq(src.includes('ctx.waitUntil(dispatchHighEdgeAlert('), true, 'fresh logs dispatch high-edge alerts off the hot path');
+  eq(src.includes('return { logged: true, recordId: _recordId };'), true, 'log path reports fresh writes for alerting');
+  eq(src.includes('fetch(\'/api/alerts/pending\''), true, 'service worker pulls rich alert content');
+  eq(src.includes('Logged Line') && src.includes('Line Movement'), true, 'dedicated Airtable line columns used');
+  eq(src.includes('UNKNOWN_FIELD'), true, 'missing line columns degrade without breaking logging');
+  eq(src.includes('pf-aHighEdge') && src.includes('pf-moveCents'), true, 'profile modal exposes alert tunables');
+
+  console.log(pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})().catch((e) => { console.error('FAIL: harness threw: ' + (e && e.message)); process.exit(1); });
