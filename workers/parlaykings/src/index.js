@@ -27,6 +27,10 @@ var __name22222222222 = /* @__PURE__ */ __name2222222222((target, value) => __de
 var CHANGELOG = [
   {
     version: "1.6",
+    notes: `PICK ALERTS, NIGHTLY RECAPS, LINE-MOVE INTEL — ONE DISPATCHER. Every alert now flows through a single choke point (dispatchAlert): per-user prefs, quiet hours, and rate caps are enforced before any push goes out. Three alert types: high-edge pick alerts fire the moment SAM logs a pick above your minimum confidence; a grading recap lands nightly at 9 PM ET; line-movement intel fires when a logged pick's line moves 25+ cents (or 15+ cents within an hour), with a 6-hour cooldown per pick so it can't spam. Alerts are off until you enable them in settings — per-league toggles, 50-100 confidence floor, and quiet hours included. Capped at 12 alerts a day with 24-hour dedupe. Covered by tests/alerts.test.js (51/51).`
+  },
+  {
+    version: "1.6",
     notes: `PROFILE PHOTO SAVES WITH SAVE. Picking a photo used to strand you on a second Upload button nobody could find: preview, then Save does everything — photo goes up first, settings after, footer avatar and profile picture refresh together. Uploads also survive the storage lag that used to say "saved" while showing nothing (background retries plus self-reloading images), and iPhone HEIC shots get a plain-English nudge instead of a dead error. Covered by tests/profile.test.js (81/81).`
   },
   {
