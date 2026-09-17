@@ -1002,7 +1002,7 @@ function sportsbookDrawerHtml() {
       + '<span class="book-odds" data-book="' + b.id + '"></span>'
       + '</a>';
   }).join('');
-  return '<button class="books-tab" type="button" aria-label="Sportsbooks" title="Sportsbooks" onclick="toggleBooksDrawer(event)">BOOKS</button>'
+  return '<button class="books-tab" type="button" aria-label="Sportsbooks" title="Sportsbooks" onclick="toggleBooksDrawer(event)">SPORTSBOOK</button>'
     + '<div class="books-backdrop" id="books-backdrop" onclick="closeBooksDrawer()" hidden></div>'
     + '<aside class="books-drawer" id="books-drawer" aria-label="Sportsbooks">'
     + '<div class="books-head"><button class="books-close" type="button" onclick="closeBooksDrawer()" aria-label="Close">&times;</button></div>'
@@ -17366,7 +17366,7 @@ ${shareMetaTags()}
   #profile-btn svg { fill: #D4AF37; }
   #profile-btn:hover { border-color: #F4D03F; background: rgba(212,175,55,0.16); }
   #profile-btn.foot-left { order: -1; margin-right: auto; }
-  .books-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 398; writing-mode: vertical-rl; padding: 26px 4px; border: 1px solid #F4D03F; border-right: none; border-radius: 8px 0 0 8px; background: linear-gradient(135deg, #F4D03F, #D4AF37 55%, #C9A227); color: #1A082C; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; cursor: pointer; }
+  .books-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 398; writing-mode: vertical-rl; padding: 22px 3px; border: 1px solid #F4D03F; border-right: none; border-radius: 8px 0 0 8px; background: linear-gradient(135deg, #F4D03F, #D4AF37 55%, #C9A227); color: #1A082C; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; cursor: pointer; }
   body.books-open .books-tab { display: none; }
   .books-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 399; }
   .books-backdrop[hidden] { display: none; }
