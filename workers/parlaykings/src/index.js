@@ -27,6 +27,18 @@ var __name22222222222 = /* @__PURE__ */ __name2222222222((target, value) => __de
 var CHANGELOG = [
   {
     version: "1.6",
+    notes: `PROFILE PHOTO SAVES WITH SAVE. Picking a photo used to strand you on a second Upload button nobody could find: preview, then Save does everything — photo goes up first, settings after, footer avatar and profile picture refresh together. Uploads also survive the storage lag that used to say "saved" while showing nothing (background retries plus self-reloading images), and iPhone HEIC shots get a plain-English nudge instead of a dead error. Covered by tests/profile.test.js (81/81).`
+  },
+  {
+    version: "1.6",
+    notes: `SPORTSBOOK TAB TAPS FIRST TIME, EVERY TIME. The edge tab slid sideways on hover, so on touch screens the button moved out from under your finger and the tap landed behind it — flash, then nothing. The tab never moves now; it also carries an invisible wider tap halo and sits above every page layer. A well-meant 350ms close-blocker that ate quick follow-up taps is gone too. Covered by tests/sportsbooks.test.js (42/42).`
+  },
+  {
+    version: "1.6",
+    notes: `NOTIFICATION TAPS LAND ON THE ANSWER, NOT THE DOTS. Tapping "prediction ready" could just foreground the frozen page you left — still showing the old thinking dots, with nothing re-running — until you clicked out and back in. The tap now wakes the open page and loads that prediction inline (adopts its chat, types the reply, clears the dots); only browsers that can't steer the open window fall back to a fresh load. Covered by tests/bg-resume.test.js (14/14).`
+  },
+  {
+    version: "1.6",
     notes: `USER PROFILES: NOTIFY PREFS, SETTINGS, AVATARS. The KV profile record (built for pins) is now a full user profile: notification prefs (master toggle, per-league toggles, 50-100 minimum confidence, quiet hours) plus settings with display name and avatar. New profile/settings UI in the chat drawer: prefs form plus picture upload with client-side 512px downscale. Avatars target R2 (bucket env.AVATARS) with MIME magic-byte check, 2 MB cap, and server-side dimension parsing for JPEG/PNG/GIF/WebP - and the whole flow degrades gracefully until R2 is enabled (upload control hidden, everything else works). To enable: create bucket parlaykings-avatars and add [[r2_buckets]] binding="AVATARS" to wrangler.jsonc. Covered by tests/profile.test.js (55/55). No notification sending logic - prefs only.`
   },
   {
