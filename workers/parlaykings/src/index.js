@@ -27,6 +27,10 @@ var __name22222222222 = /* @__PURE__ */ __name2222222222((target, value) => __de
 var CHANGELOG = [
   {
     version: "1.6",
+    notes: `TAP A NOTIFICATION ONCE, SEE THE ANSWER ONCE. Tapping "prediction ready" could type the reply twice a few seconds later: the startup catch-up and the tap path raced each other (and a tap can arrive twice — service-worker message plus ?job= URL), and nothing marked a render as started until it finished, so an in-flight render never blocked a second one. Every render path is now single-flight (startedBgJobs is marked synchronously the moment a render begins; the startup sweep skips the tapped job; repeat taps are no-ops while failed taps stay retryable). Tapping while the run is still going also adopts the same 10-minute watch window as a fresh background send instead of risking eternal dots. Covered by tests/bg-resume.test.js (18/18) plus a bg-poll.test.js harness sync.`
+  },
+  {
+    version: "1.6",
     notes: `PICK ALERTS, NIGHTLY RECAPS, LINE-MOVE INTEL — ONE DISPATCHER. Every alert now flows through a single choke point (dispatchAlert): per-user prefs, quiet hours, and rate caps are enforced before any push goes out. Three alert types: high-edge pick alerts fire the moment SAM logs a pick above your minimum confidence; a grading recap lands nightly at 9 PM ET; line-movement intel fires when a logged pick's line moves 25+ cents (or 15+ cents within an hour), with a 6-hour cooldown per pick so it can't spam. Alerts are off until you enable them in settings — per-league toggles, 50-100 confidence floor, and quiet hours included. Capped at 12 alerts a day with 24-hour dedupe. Covered by tests/alerts.test.js (51/51).`
   },
   {
@@ -18758,6 +18762,8 @@ ${sportsbookDrawerHtml()}
   try { notifyArmed = localStorage.getItem("pk_notify") === "1"; } catch (e) {}
   const seenBgJobs = {};
   const renderedBgJobs = {};
+  const startedBgJobs = {};
+  const resumedBgJobs = {};
   let bgPollTimer = 0;
   let bgThinking = false;
   let bgFirstSeen = 0;
@@ -18896,8 +18902,9 @@ ${sportsbookDrawerHtml()}
           if (!seenBgJobs[j.id]) {
             seenBgJobs[j.id] = 1;
             addMsg("user", j.message);
-            dones.push(j);
-          } else if (!renderedBgJobs[j.id]) {
+          }
+          if (!startedBgJobs[j.id]) {
+            startedBgJobs[j.id] = 1;
             dones.push(j);
           }
         }
@@ -19467,16 +19474,21 @@ ${sportsbookDrawerHtml()}
   } catch (e) {}
   function resumeJob(qj) {
     if (!qj || !/^[A-Za-z0-9-]{1,64}$/.test(qj)) return;
+    if (resumedBgJobs[qj]) return;
+    resumedBgJobs[qj] = 1;
     fetch("/api/job?id=" + encodeURIComponent(qj), { headers: { "Cache-Control": "no-store" } }).then(function(r) {
       return r.ok ? r.json() : null;
     }).then(function(j) {
       if (!j || !j.id) {
+        try { delete resumedBgJobs[qj]; } catch (e) {}
         addMsg("ai", "That prediction isn't reachable here (it may have expired, or you're signed in as a different user). Open chat history to find it.");
         return;
       }
       if (j.convoId) convoId = j.convoId;
       if (j.status === "done" || j.status === "failed") {
         seenBgJobs[j.id] = 1;
+        if (startedBgJobs[j.id]) return;
+        startedBgJobs[j.id] = 1;
         (async function() {
           let opened = false;
           if (j.convoId) { try { opened = await openConvo(j.convoId); } catch (e) { opened = false; } }
@@ -19488,9 +19500,11 @@ ${sportsbookDrawerHtml()}
         })();
       } else {
         if (j.convoId) { try { openConvo(j.convoId); } catch (e) {} }
+        bgFirstSeen = Date.now();
         pollBgJobs();
       }
     }).catch(function() {
+      try { delete resumedBgJobs[qj]; } catch (e) {}
       addMsg("ai", "Couldn't load that prediction — open chat history to find it.");
     });
   }
@@ -19512,12 +19526,16 @@ ${sportsbookDrawerHtml()}
         let pendingMine = false;
         jobs.forEach(function(j) {
           if (!j || !j.id) return;
+          if (qj && j.id === qj) return;
           if (j.convoId && j.convoId !== convoId) return;
           if ((j.status === "done" || j.status === "failed") && !seenBgJobs[j.id] && Date.now() - (j.doneAt || 0) < BG_FRESH_MS) {
             seenBgJobs[j.id] = 1;
             addMsg("user", j.message);
             found = true;
-            renderBgJob(j).then(function() { renderedBgJobs[j.id] = 1; }).catch(function() {});
+            if (!startedBgJobs[j.id]) {
+              startedBgJobs[j.id] = 1;
+              renderBgJob(j).then(function() { renderedBgJobs[j.id] = 1; }).catch(function() {});
+            }
           } else if (j.status === "pending" || j.status === "running") {
             pendingMine = true;
           }

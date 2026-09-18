@@ -59,7 +59,7 @@ globalThis.fetch = async (url) => {
 };
 function showThinking() { thinkingShown = true; }
 function addMsg(who, text) { (who === 'user' ? userMsgs : aiMsgs).push(text); }
-async function typeMsg(text, userQ, provider) { typedCalls.push({ text, userQ, provider }); }
+async function typeMsg(text, userQ, provider) { await new Promise((r) => setTimeout(r, 30)); typedCalls.push({ text, userQ, provider }); }
 function renderReasoning(text) { reasonedCalls.push(text); }
 function addPaywallMsg() {}
 function updateSpins() {}
@@ -70,6 +70,8 @@ eval('var selectedProvider = \'meta\';');
 eval('var conversationHistory = [];');
 eval('var seenBgJobs = {};');
 eval('var renderedBgJobs = {};');
+eval('var startedBgJobs = {};');
+eval('var resumedBgJobs = {};');
 eval('var bgThinking = false;');
 eval('var bgFirstSeen = 0;');
 eval('var bgPollTimer = 0;');
@@ -98,6 +100,8 @@ function reset() {
   conversationHistory = [];
   seenBgJobs = {};
   renderedBgJobs = {};
+  startedBgJobs = {};
+  resumedBgJobs = {};
   bgThinking = false;
   bgFirstSeen = 0;
   if (bgPollTimer) { clearInterval(bgPollTimer); bgPollTimer = 0; }
@@ -163,6 +167,31 @@ const doneJob = (over = {}) => Object.assign({
   eq(typedCalls.length, 1, 'stale tap types the reply without reload');
   eq(thinkingShown, false, 'stale tap clears the dots');
 
+  // 6. Same-chat reopen: startup render + immediate re-poll — one render only.
+  reset();
+  localStorage.setItem('pk_bg', '1');
+  convoId = 'c-chat';
+  mineScript = [{ jobs: [doneJob()] }, { jobs: [doneJob()] }];
+  resumeBgJobs();
+  await drain(250);
+  eq(typedCalls.length, 1, 'reopen renders the reply exactly once');
+  eq(userMsgs.length, 1, 'reopen shows the question exactly once');
+  // 7. Double delivery (SW message + ?job= URL): second resume is a no-op.
+  reset();
+  jobScript = [doneJob(), doneJob()];
+  resumeJob('j9');
+  resumeJob('j9');
+  await drain(150);
+  eq(typedCalls.length, 1, 'double resume types the reply exactly once');
+
+  // 8. Tap while pending adopts a watch window (no eternal dots).
+  reset();
+  location.search = '?job=j9';
+  jobScript = [Object.assign(doneJob(), { status: 'pending', doneAt: 0, result: null })];
+  mineScript = [{ jobs: [] }];
+  resumeBgJobs();
+  await drain(150);
+  eq(bgFirstSeen > 0, true, 'pending tap starts a watch window');
   // 4. Quiet load: no flag, nothing pending — no polling, no noise.
   reset();
   resumeBgJobs();

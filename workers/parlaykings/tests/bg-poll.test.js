@@ -65,6 +65,8 @@ var selectedProvider = 'meta';
 var conversationHistory = [];
 var seenBgJobs = {};
 var renderedBgJobs = {};
+var startedBgJobs = {};
+var resumedBgJobs = {};
 var bgThinking = false;
 var bgFirstSeen = 0;
 var bgPollTimer = 0;
@@ -92,6 +94,8 @@ function reset() {
   conversationHistory = [];
   seenBgJobs = {};
   renderedBgJobs = {};
+  startedBgJobs = {};
+  resumedBgJobs = {};
   bgThinking = false;
   bgFirstSeen = 0;
   if (bgPollTimer) { clearInterval(bgPollTimer); bgPollTimer = 0; }

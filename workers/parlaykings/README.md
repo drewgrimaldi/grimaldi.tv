@@ -1,5 +1,9 @@
 # ai worker (pulled from Cloudflare)
 
+## Notification taps render once, tapped runs keep a watch window
+
+Tapping a "prediction ready" notification could type the reply twice: the startup sweep and the tap fetch raced (a tap can also arrive twice — worker message plus ?job= URL) with no in-flight guard. All render paths are now single-flight, the sweep skips the tapped job, repeat taps are no-ops, failed taps stay retryable, and tapping a still-running job adopts a 10-minute watch window. Extended `tests/bg-resume.test.js` 18/18 (reopen-once, double-tap-once, pending-tap watch), full suite 539/539.
+
 ## SAM 1.6: pick alerts, nightly recaps, line-move intel — one dispatcher
 
 Every alert flows through a single choke point (dispatchAlert in src/index.js): per-user prefs, quiet hours, and rate caps are enforced before any push goes out. Three alert types: high-edge pick alerts fire the moment SAM logs a pick above your minimum confidence (hooked off the hot path via ctx.waitUntil(dispatchHighEdgeAlert(...))); a grading recap lands nightly at 9 PM ET (runNightlyRecaps, once-per-day marker); line-movement intel fires when a logged pick's line moves 25+ cents overall or 15+ cents within the hour, with a 6-hour cooldown per pick (checkRecordMovement). Alerts default off until enabled in settings — per-league toggles, 50-100 confidence floor, quiet hours included. Capped at 12 alerts a day with 24-hour dedupe; push tickets stay payload-less with rich content pulled from /api/alerts/pending. New tests/alerts.test.js 51/51.
