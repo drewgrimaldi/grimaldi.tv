@@ -1,5 +1,9 @@
 # ai worker (pulled from Cloudflare)
 
+## Notifications only announce fresh jobs
+
+Any push ticket made the phone re-announce the latest finished job, so alert pushes arrived wearing a stale "prediction ready" banner. The service worker now only announces jobs done within 15 minutes, and shows nothing when there is no fresh job and no pending alerts. Wiring checks in `tests/alerts.test.js` 53/53.
+
 ## Notification taps render once, tapped runs keep a watch window
 
 Tapping a "prediction ready" notification could type the reply twice: the startup sweep and the tap fetch raced (a tap can also arrive twice — worker message plus ?job= URL) with no in-flight guard. All render paths are now single-flight, the sweep skips the tapped job, repeat taps are no-ops, failed taps stay retryable, and tapping a still-running job adopts a 10-minute watch window. Extended `tests/bg-resume.test.js` 18/18 (reopen-once, double-tap-once, pending-tap watch), full suite 539/539.

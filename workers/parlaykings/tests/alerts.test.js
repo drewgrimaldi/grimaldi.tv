@@ -122,6 +122,8 @@ function eq(a, b, msg) {
   eq(src.includes('ctx.waitUntil(dispatchHighEdgeAlert('), true, 'fresh logs dispatch high-edge alerts off the hot path');
   eq(src.includes('return { logged: true, recordId: _recordId };'), true, 'log path reports fresh writes for alerting');
   eq(src.includes('fetch(\'/api/alerts/pending\''), true, 'service worker pulls rich alert content');
+  eq(src.includes("(nowMs - (jobs[i].doneAt || 0)) < 15 * 60 * 1000"), true, 'stale jobs are not re-announced by alert tickets');
+  eq(src.includes('var alertsOnly'), false, 'generic fallback banner removed (no job, no alerts, no banner)');
   eq(src.includes('Logged Line') && src.includes('Line Movement'), true, 'dedicated Airtable line columns used');
   eq(src.includes('UNKNOWN_FIELD'), true, 'missing line columns degrade without breaking logging');
   eq(src.includes('pf-aHighEdge') && src.includes('pf-moveCents'), true, 'profile modal exposes alert tunables');
