@@ -17176,7 +17176,7 @@ ${shareMetaTags()}
   }
   .header-banner {
     width: 100%;
-    height: 120px;
+    height: 200px;
     object-fit: cover;
     object-position: center;
     border-radius: 12px;
@@ -17188,7 +17188,7 @@ ${shareMetaTags()}
       padding: 4px 0 2px;
     }
     .header-banner {
-      height: 60px;
+      height: 100px;
       border-radius: 10px;
       margin-bottom: 4px;
     }
