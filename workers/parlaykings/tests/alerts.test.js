@@ -32,6 +32,7 @@ for (const v of ['var MOVE_CENTS_DEFAULT', 'var MOVE_CENTS_HR_DEFAULT']) {
 for (const fn of ['normalizeAlertPrefs', 'etParts', 'inQuietHoursET',
   'collectInterests', 'interestMatches', 'fmtLinePrice',
   'buildHighEdgeAlert', 'groupRecapByLeague', 'buildRecapAlert',
+  'fetchGradedRecords',
   'movementDirection', 'buildLineMoveAlert',
   'shortTeamName', 'americanToImplied', 'parseAmericanPrice', 'parseOpeningLineFromText']) {
   eval(extract(fn));
@@ -128,6 +129,25 @@ function eq(a, b, msg) {
   eq(src.includes('UNKNOWN_FIELD'), true, 'missing line columns degrade without breaking logging');
   eq(src.includes('pf-aHighEdge') && src.includes('pf-moveCents'), true, 'profile modal exposes alert tunables');
 
+  // Recap double-count: two provider targets resolving to the same base count once.
+  globalThis.airtableProviderTargets = () => [{ baseId: 'same' }, { baseId: 'same' }];
+  globalThis.airtableBetsTableId = () => 'tblBets';
+  const gradedRows = [];
+  for (let i = 0; i < 7; i++) gradedRows.push({ id: 'recW' + i, fields: { League: 'MLB', Result: 'Win' } });
+  for (let i = 0; i < 2; i++) gradedRows.push({ id: 'recL' + i, fields: { League: 'MLB', Result: 'Loss' } });
+  let gradedFetches = 0;
+  globalThis.fetch = async () => { gradedFetches++; return { ok: true, json: async () => ({ records: gradedRows }) }; };
+  const dup = await fetchGradedRecords({ AIRTABLE_API_KEY: 'k' }, '2026-09-16');
+  eq(gradedFetches, 2, 'one page fetched per provider target');
+  eq(dup.length, 9, 'same base twice still yields 9 graded records');
+  const dupGroups = groupRecapByLeague(dup, { leagues: new Set(), leagueOpen: true, pins: [] });
+  eq(dupGroups.length, 1, 'one league group');
+  eq(dupGroups[0].w, 7, 'wins counted once (7, not 14)');
+  eq(dupGroups[0].l, 2, 'losses counted once (2, not 4)');
+  globalThis.airtableProviderTargets = () => [{ baseId: 'same' }];
+  const single = await fetchGradedRecords({ AIRTABLE_API_KEY: 'k' }, '2026-09-16');
+  eq(JSON.stringify(single), JSON.stringify(dup), 'two targets match a single target exactly');
+  delete globalThis.fetch; delete globalThis.airtableProviderTargets; delete globalThis.airtableBetsTableId;
   console.log(pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('FAIL: harness threw: ' + (e && e.message)); process.exit(1); });
