@@ -35,3 +35,4 @@ stale build piles, and dot-named duplicates — all still on local disk.
   Bayesian band calibration on (down-only).
 - 920f514f (2026-09-15) — calibration re-enable redeploy.
 - 64c269b2 (2026-09-15) — calibration re-enable.
+| sites/bible-grimaldi-tv | bible-grimaldi-tv | bible.grimaldi.tv | Local folder |
