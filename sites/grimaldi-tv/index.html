@@ -483,6 +483,46 @@
     })();
   </script>
 <script src="/assets/episode-watch.js?v=20260903-watch5"></script>
+<script>
+/* Bible promo injection — inserts a Bible card below "GOD BLESS THE USA!" */
+(function() {
+  function injectBible() {
+    if (document.getElementById('bible-promo-card')) return true;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var node, target = null;
+    while (node = walker.nextNode()) {
+      if (node.nodeValue && node.nodeValue.indexOf('GOD BLESS THE USA') !== -1) {
+        target = node.parentElement;
+        break;
+      }
+    }
+    if (!target) return false;
+    var card = document.createElement('a');
+    card.id = 'bible-promo-card';
+    card.href = 'https://bible.grimaldi.tv';
+    card.style.cssText = 'display:block;margin:24px auto;max-width:520px;padding:28px 20px;text-align:center;text-decoration:none;background:linear-gradient(180deg,#1a2342,#0f1530);border:2px solid #b22234;border-radius:16px;box-shadow:0 4px 24px rgba(178,34,52,.35);';
+    card.innerHTML = '<div style="font-size:2rem;margin-bottom:8px;">✝️</div>' +
+      '<div style="color:#fff;font-size:1.4rem;font-weight:800;letter-spacing:.05em;margin-bottom:6px;">THE HOLY BIBLE</div>' +
+      '<div style="color:#93c5fd;font-size:1rem;margin-bottom:12px;">King James Version — Read, Search &amp; Share</div>' +
+      '<div style="display:inline-block;background:#b22234;color:#fff;font-weight:700;padding:10px 28px;border-radius:8px;font-size:1rem;">Read the Bible</div>';
+    // Insert after the GOD BLESS container
+    var container = target;
+    while (container && container !== document.body && !container.nextElementSibling) {
+      container = container.parentElement;
+    }
+    if (container && container.parentElement) {
+      container.parentElement.insertBefore(card, container.nextElementSibling);
+    } else {
+      target.parentElement.appendChild(card);
+    }
+    return true;
+  }
+  var tries = 0;
+  var iv = setInterval(function() {
+    if (injectBible() || ++tries > 40) clearInterval(iv);
+  }, 500);
+})();
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"ac39aafd2d2d464e868ce7983d50f7d3","r":1}' crossorigin="anonymous"></script>
 </body>
 </html>
