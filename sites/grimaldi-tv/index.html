@@ -244,6 +244,39 @@
       color: #ffffff !important;
     }
 
+    /* === POLISH LAYER — Red, White & Blue accents (2026-10-04) === */
+    /* Subtle navy tint instead of pure black */
+    body, html, #root {
+      background: linear-gradient(180deg, #0a1128 0%, #050505 30%) !important;
+      background-color: #050505 !important;
+    }
+    /* Headings get a subtle red underline accent */
+    h1, h2 {
+      position: relative;
+    }
+    /* Cards get subtle blue border glow */
+    .bg-card, [class~="bg-card"] {
+      border: 1px solid rgba(59, 130, 246, 0.15) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+    /* Links pop with brighter blue */
+    a:not(.btn):not(.grit-nav-link) {
+      transition: color 0.2s ease !important;
+    }
+    /* Buttons: red gradient glow */
+    button.bg-red-600, a.bg-red-600, .bg-red-600 {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%) !important;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255,255,255,0.2) !important;
+      border: 1px solid rgba(255,255,255,0.15) !important;
+    }
+    button.bg-red-600:hover, a.bg-red-600:hover {
+      box-shadow: 0 6px 24px rgba(220, 38, 38, 0.6), inset 0 1px 0 rgba(255,255,255,0.2) !important;
+      transform: translateY(-1px) !important;
+    }
+    /* Section dividers: subtle red line */
+    hr, .divide-y > * {
+      border-color: rgba(220, 38, 38, 0.12) !important;
+    }
   </style>
   <script>
     (function () {
