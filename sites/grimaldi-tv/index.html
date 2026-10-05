@@ -500,11 +500,12 @@
     var card = document.createElement('a');
     card.id = 'bible-promo-card';
     card.href = 'https://bible.grimaldi.tv';
-    card.style.cssText = 'display:block;margin:24px auto;max-width:520px;padding:28px 20px;text-align:center;text-decoration:none;background:linear-gradient(180deg,#1a2342,#0f1530);border:2px solid #b22234;border-radius:16px;box-shadow:0 4px 24px rgba(178,34,52,.35);';
-    card.innerHTML = '<div style="font-size:2rem;margin-bottom:8px;">✝️</div>' +
-      '<div style="color:#fff;font-size:1.4rem;font-weight:800;letter-spacing:.05em;margin-bottom:6px;">THE HOLY BIBLE</div>' +
-      '<div style="color:#93c5fd;font-size:1rem;margin-bottom:12px;">King James Version — Read, Search &amp; Share</div>' +
-      '<div style="display:inline-block;background:#b22234;color:#fff;font-weight:700;padding:10px 28px;border-radius:8px;font-size:1rem;">Read the Bible</div>';
+    card.style.cssText = 'display:block;margin:32px auto;max-width:560px;padding:36px 24px;text-align:center;text-decoration:none;background:linear-gradient(180deg,#fde68a 0%,#f59e0b 50%,#b45309 100%);border:3px solid #78350f;border-radius:20px;box-shadow:0 0 40px rgba(245,158,11,.5),0 8px 32px rgba(0,0,0,.4);position:relative;overflow:hidden;';
+    card.innerHTML = '<div style="font-size:3rem;margin-bottom:12px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));">✝️</div>' +
+      '<div style="color:#1a1a1a;font-size:2rem;font-weight:900;letter-spacing:.08em;margin-bottom:8px;text-shadow:0 1px 0 rgba(255,255,255,.4);font-family:Georgia,serif;">THE HOLY BIBLE</div>' +
+      '<div style="color:#451a03;font-size:1.1rem;font-weight:600;margin-bottom:16px;letter-spacing:.03em;">King James Version</div>' +
+      '<div style="color:#1a1a1a;font-size:0.95rem;margin-bottom:20px;font-style:italic;">Read it. Search it. Share it.</div>' +
+      '<div style="display:inline-block;background:#1a1a1a;color:#fbbf24;font-weight:800;padding:14px 40px;border-radius:10px;font-size:1.1rem;letter-spacing:.05em;box-shadow:0 4px 12px rgba(0,0,0,.3);">READ NOW</div>';
     // Insert after the GOD BLESS container
     var container = target;
     while (container && container !== document.body && !container.nextElementSibling) {
