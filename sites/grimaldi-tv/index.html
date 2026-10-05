@@ -595,8 +595,26 @@
       moreToggle.querySelector('span').textContent = isHidden ? '▲' : '▼';
     };
     
-    // Move more links into container
-    moreLinks.forEach(function(a) { moreContainer.appendChild(a); });
+    // Move more links into container, along with their section headers
+    // First, find section headers that precede more-links and move them too
+    var movedHeaders = [];
+    moreLinks.forEach(function(a) {
+      var prev = a.previousElementSibling;
+      // Check if previous sibling is a section header (not a link, not our toggle)
+      if (prev && !prev.classList.contains('grit-nav-link') && prev.tagName !== 'BUTTON' &&
+          movedHeaders.indexOf(prev) === -1) {
+        // Only move it if it's a header-like element (short text, likely a section title)
+        var headerText = (prev.textContent || '').trim();
+        if (headerText.length < 30 && headerText.length > 0) {
+          movedHeaders.push(prev);
+        }
+      }
+      moreContainer.appendChild(a);
+    });
+    // Move headers to top of more container (in original order)
+    movedHeaders.reverse().forEach(function(h) {
+      moreContainer.insertBefore(h, moreContainer.firstChild);
+    });
     
     // Insert after last keep link
     if (keepLinks.length > 0) {
