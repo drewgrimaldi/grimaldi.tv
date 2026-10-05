@@ -559,6 +559,72 @@
   }, 500);
 })();
 </script>
+<script>
+/* Nav simplification — trim drawer to essentials + MORE (2026-10-04) */
+(function() {
+  var KEEP = ['HOME', 'LIVE BROADCAST', 'EPISODES'];
+  function simplifyNav() {
+    var drawer = document.querySelector('aside.fixed');
+    if (!drawer || drawer.dataset.navSimplified) return false;
+    var links = drawer.querySelectorAll('a.grit-nav-link');
+    if (links.length < 5) return false;
+    
+    var keepLinks = [], moreLinks = [];
+    links.forEach(function(a) {
+      var text = (a.textContent || '').trim().replace(/^[⭐★\s]+/, '').toUpperCase();
+      var isKeep = KEEP.some(function(k) { return text.indexOf(k) !== -1; });
+      if (isKeep) keepLinks.push(a);
+      else moreLinks.push(a);
+    });
+    
+    if (moreLinks.length === 0) return true;
+    
+    // Create MORE toggle
+    var moreToggle = document.createElement('button');
+    moreToggle.className = 'grit-nav-link relative px-3 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap';
+    moreToggle.style.cssText = 'width:100%;text-align:left;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;color:#60a5fa;';
+    moreToggle.innerHTML = 'MORE <span style="margin-left:auto;">▼</span>';
+    
+    var moreContainer = document.createElement('div');
+    moreContainer.style.cssText = 'display:none;';
+    moreContainer.id = 'nav-more-container';
+    
+    moreToggle.onclick = function() {
+      var isHidden = moreContainer.style.display === 'none';
+      moreContainer.style.display = isHidden ? 'block' : 'none';
+      moreToggle.querySelector('span').textContent = isHidden ? '▲' : '▼';
+    };
+    
+    // Move more links into container
+    moreLinks.forEach(function(a) { moreContainer.appendChild(a); });
+    
+    // Insert after last keep link
+    if (keepLinks.length > 0) {
+      var lastKeep = keepLinks[keepLinks.length - 1];
+      lastKeep.parentNode.insertBefore(moreToggle, lastKeep.nextSibling);
+      lastKeep.parentNode.insertBefore(moreContainer, moreToggle.nextSibling);
+    }
+    
+    // Add BIBLE link after EPISODES (or after keep links)
+    var bibleLink = document.createElement('a');
+    bibleLink.href = 'https://bible.grimaldi.tv';
+    bibleLink.className = 'grit-nav-link relative px-3 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap';
+    bibleLink.style.cssText = 'border-bottom:1px solid rgba(255,255,255,.05);color:#60a5fa;text-decoration:none;';
+    bibleLink.textContent = '✝️ BIBLE';
+    if (keepLinks.length > 0) {
+      var lastKeep2 = keepLinks[keepLinks.length - 1];
+      lastKeep2.parentNode.insertBefore(bibleLink, moreToggle);
+    }
+    
+    drawer.dataset.navSimplified = '1';
+    return true;
+  }
+  var tries = 0;
+  var iv = setInterval(function() {
+    if (simplifyNav() || ++tries > 40) clearInterval(iv);
+  }, 500);
+})();
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"ac39aafd2d2d464e868ce7983d50f7d3","r":1}' crossorigin="anonymous"></script>
 </body>
 </html>
