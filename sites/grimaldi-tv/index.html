@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- CacheBuster: 20260907-videos -->
+    <!-- CacheBuster: 20261222-r4 -->
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07040d" />
     <title>THE DREW GRIMALDI PODCAST</title>
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://grimaldi.tv/" />
@@ -22,543 +23,1501 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="THE DREW GRIMALDI PODCAST" />
     <meta name="twitter:image" content="https://grimaldi.tv/liberal-tears-mug-banner.jpg" />
-    <script type="module" crossorigin src="/assets/index-DfNr0Pc9.js?v=20260907-videos"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-Urd2ggLE.css?v=20260907-videos">
-    <link rel="stylesheet" href="/assets/episode-watch.css?v=20260907-videos">
-  
-  <style id="grimaldi-custom">
-    /* Grit navigation links - maroon red, uppercase, bold */
-    .grit-nav-link, a.grit-nav-link {
-      font-family: 'Oswald', 'Anton', Impact, sans-serif !important;
-      font-weight: 700 !important;
-      text-transform: uppercase !important;
-      letter-spacing: 0.08em !important;
-      font-size: 16px !important;
-      color: #60a5fa !important;
-      text-decoration: none !important;
-      display: block !important;
-      transition: color 0.2s ease, text-shadow 0.2s ease !important;
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://grimaldi.tv/#organization",
+          "name": "The Drew Grimaldi Podcast",
+          "alternateName": "GRIMALDI.TV",
+          "url": "https://grimaldi.tv/",
+          "logo": "https://grimaldi.tv/icon-512.png",
+          "description": "The Drew Grimaldi Podcast - comedy, commentary, and conversation. Live every Saturday at 11 AM ET.",
+          "founder": {
+            "@type": "Person",
+            "name": "Drew Grimaldi",
+            "url": "https://grimaldi.tv/"
+          },
+          "sameAs": [
+            "https://x.com/Grimillionaire",
+            "https://www.youtube.com/@thedrewgrimaldipodcast",
+            "https://www.facebook.com/TheRealDrewGrimaldi",
+            "https://www.instagram.com/TheDrewGrimaldiPodcast",
+            "https://www.tiktok.com/@TheDrewGrimaldiPodcast",
+            "https://bsky.app/profile/grimaldi.tv",
+            "https://rumble.com/DrewGrimaldi",
+            "https://www.twitch.tv/grimillionaire",
+            "https://truthsocial.com/@drewmgrimaldi",
+            "https://parlaykings.net"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://grimaldi.tv/#website",
+          "url": "https://grimaldi.tv/",
+          "name": "GRIMALDI.TV - The Drew Grimaldi Podcast",
+          "publisher": { "@id": "https://grimaldi.tv/#organization" }
+        },
+        {
+          "@type": "PodcastSeries",
+          "name": "The Drew Grimaldi Podcast",
+          "url": "https://grimaldi.tv/",
+          "author": { "@type": "Person", "name": "Drew Grimaldi" },
+          "webFeed": "https://grimaldi.tv/rss.xml"
+        }
+      ]
     }
-    .grit-nav-link:hover, a.grit-nav-link:hover,
-    .grit-nav-link.active-link, a.grit-nav-link.active-link {
-      color: #93c5fd !important;
-      text-shadow: none !important;
-    }
-    body, html, #root { background-color: #000000 !important; background: #000000 !important; }
-    .bg-card, [class~="bg-card"] { background-color: #0a0a0a !important; }
-    .bg-background { background-color: #050505 !important; }
-    .bg-secondary { background-color: #111 !important; }
+    </script>
+    <script type="module" crossorigin src="/assets/index-20261129d.js?v=20261222-r4"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Urd2ggLE.css?v=20261222-r4" />
+    <link rel="stylesheet" href="/assets/episode-watch.css?v=20261222-r4" />
 
-    /* Force slide-out menu drawer above everything including promo banner */
-    aside.fixed { z-index: 10001 !important; }
-    div.fixed.inset-0.bg-black\/60 { z-index: 10000 !important; }
+    <style id="grimaldi-custom">
+      :root {
+        --gd-bg: #07040d;
+        --gd-surface: #110a1e;
+        --gd-surface-2: #19102b;
+        --gd-purple-deep: #240a4d;
+        --gd-purple-mid: #431886;
+        --gd-purple-bright: #6d28d9;
+        --gd-gold: #f5b921;
+        --gd-gold-soft: #ffe27a;
+        --gd-text: #f5f3fa;
+        --gd-muted: #b6adc9;
+        --gd-border: rgba(168, 125, 252, 0.22);
+        --gd-border-gold: rgba(245, 185, 33, 0.45);
+        --gd-font-display: 'Oswald', 'Anton', Impact, sans-serif;
+        --gd-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
 
-    /* Centered navbar logo */
-    .nav-logo-center {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translateX(-50%) translateY(-50%);
-      display: flex;
-      align-items: center;
-      text-decoration: none;
-    }
-    .nav-logo-center img {
-      height: 52px;
-      max-height: 52px;
-      width: auto;
-      max-width: 65vw;
-      object-fit: contain;
-      display: block;
-    }
-    @media (min-width: 640px) {
+      /* Unified Obsidian + Royal Purple Ambient Canvas */
+      html {
+        background: var(--gd-bg) !important;
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      body, #root {
+        background:
+          radial-gradient(ellipse 90% 45% at 50% -8%, rgba(109, 40, 217, 0.28) 0%, rgba(43, 13, 85, 0.12) 45%, transparent 75%),
+          var(--gd-bg) !important;
+        background-color: var(--gd-bg) !important;
+        color: var(--gd-text);
+        font-family: var(--gd-font-sans);
+      }
+      body {
+        padding-top: env(safe-area-inset-top, 0px);
+      }
+      .bg-background { background-color: var(--gd-bg) !important; }
+      .bg-secondary { background-color: var(--gd-surface) !important; }
+      .bg-card, [class~="bg-card"] {
+        background-color: var(--gd-surface) !important;
+        border: 1px solid var(--gd-border) !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+      }
+
+      /* Safe-area top status band & polished glass navbar */
+      #top-cover {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: env(safe-area-inset-top, 0px);
+        background: #07040d;
+        z-index: 300;
+        pointer-events: none;
+      }
+      #root nav[class*="backdrop-blur-xl"] {
+        padding-top: env(safe-area-inset-top, 0px) !important;
+        background: rgba(7, 4, 13, 0.86) !important;
+        border-bottom: 1px solid rgba(168, 125, 252, 0.18) !important;
+        backdrop-filter: blur(18px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+      }
+
+      /* Slide-out menu drawer above everything */
+      aside.fixed {
+        z-index: 10001 !important;
+        background: linear-gradient(180deg, #120822 0%, #090512 100%) !important;
+        border-right: 1px solid rgba(245, 185, 33, 0.24) !important;
+        box-shadow: 12px 0 48px rgba(0, 0, 0, 0.78) !important;
+      }
+      div.fixed.inset-0.bg-black\/60 {
+        z-index: 10000 !important;
+        backdrop-filter: blur(6px) !important;
+      }
+
+      /* Broadcast Navigation Links — crisp white to gold */
+      .grit-nav-link, a.grit-nav-link {
+        font-family: var(--gd-font-display) !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.09em !important;
+        font-size: 16px !important;
+        color: #f4f1fb !important;
+        text-decoration: none !important;
+        display: block !important;
+        padding: 4px 0 !important;
+        transition: color 0.18s ease, transform 0.18s ease !important;
+      }
+      .grit-nav-link:hover, a.grit-nav-link:hover,
+      .grit-nav-link.active-link, a.grit-nav-link.active-link {
+        color: var(--gd-gold) !important;
+        text-shadow: 0 0 18px rgba(245, 185, 33, 0.35) !important;
+        transform: translateX(3px);
+      }
+
+      /* Centered navbar logo */
+      #grimaldi-nav-logo {
+        position: fixed;
+        top: env(safe-area-inset-top, 0px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 52;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: transform 0.2s ease, filter 0.2s ease;
+      }
+      #grimaldi-nav-logo:hover {
+        transform: translateX(-50%) scale(1.03);
+        filter: drop-shadow(0 0 14px rgba(245, 185, 33, 0.35));
+      }
+      #grimaldi-nav-logo img {
+        height: 46px;
+        width: auto;
+        max-width: min(280px, 58vw);
+        object-fit: contain;
+        display: block;
+        border-radius: 6px;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .nav-logo-center {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translateX(-50%) translateY(-50%);
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+      }
       .nav-logo-center img {
-        height: 56px;
-        max-height: 56px;
-        max-width: 320px;
+        height: 50px;
+        max-height: 50px;
+        width: auto;
+        max-width: 65vw;
+        object-fit: contain;
+        display: block;
       }
-    }
+      @media (min-width: 640px) {
+        .nav-logo-center img {
+          height: 54px;
+          max-height: 54px;
+          max-width: 320px;
+        }
+      }
 
-    /* Force Extra Bold Button Typography */
-    .solid-blue-vip-btn, .ai-model-btn, a.solid-blue-vip-btn, a.ai-model-btn,
-    a.bg-red-600, button.bg-red-600, .bg-red-600 {
-      font-weight: 900 !important;
-      font-family: system-ui, -apple-system, sans-serif !important;
-      letter-spacing: 0.04em !important;
-      text-transform: uppercase !important;
-    }
+      /* Promo Banner */
+      #static-promo-banner {
+        position: fixed;
+        top: calc(64px + env(safe-area-inset-top, 0px));
+        left: 0;
+        right: 0;
+        z-index: 40;
+        background: linear-gradient(90deg, #1f0842 0%, #381473 50%, #1f0842 100%);
+        border-bottom: 1px solid rgba(245, 185, 33, 0.38);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+        color: #f8f4ff;
+        text-align: center;
+        padding: 8px 12px;
+        font-family: var(--gd-font-sans);
+        font-size: 13.5px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        line-height: 1.3;
+      }
+      #static-promo-banner .promo-code-pill {
+        display: inline-block;
+        background: rgba(245, 185, 33, 0.16);
+        border: 1px solid rgba(245, 185, 33, 0.55);
+        color: var(--gd-gold-soft);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        padding: 1px 8px;
+        border-radius: 6px;
+        margin: 0 3px;
+      }
+      #static-promo-banner a {
+        color: var(--gd-gold);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        transition: color 0.18s ease;
+      }
+      #static-promo-banner a:hover {
+        color: #fff3b0;
+      }
 
-    /* Solid Electric Blue VIP Button */
-    .solid-blue-vip-btn {
-      background-color: #2563eb !important;
-      background: linear-gradient(135deg, #1d4ed8, #2563eb, #3b82f6) !important;
-      color: #ffffff !important;
-      border: 2px solid #60a5fa !important;
-      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.6) !important;
-    }
-    .solid-blue-vip-btn span:last-child {
-      font-size: 10px !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.03em !important;
-      line-height: 1.25 !important;
-      opacity: 0.92 !important;
-      text-transform: uppercase !important;
-    }
-
-    /* Yellow AI Prediction Model Button */
-    .ai-model-btn {
-      background-color: #facc15 !important;
-      background: linear-gradient(135deg, #eab308, #facc15, #fef08a) !important;
-      color: #000000 !important;
-      border: 2px solid #fef08a !important;
-      box-shadow: 0 10px 30px rgba(234, 179, 8, 0.65) !important;
-      transition: all 0.3s ease !important;
-    }
-    .ai-model-btn:hover {
-      box-shadow: 0 12px 35px rgba(250, 204, 21, 0.9) !important;
-      transform: translateY(-2px) scale(1.03) !important;
-    }
-    .ai-model-btn img {
-      height: 42px !important;
-      width: 42px !important;
-      object-fit: contain !important;
-      flex-shrink: 0 !important;
-      border-radius: 8px !important;
-    }
-    @media (max-width: 480px) {
+      /* Primary Brand Buttons — Royal Purple & Gold */
+      .solid-blue-vip-btn, .ai-model-btn, a.solid-blue-vip-btn, a.ai-model-btn,
+      a.bg-red-600, button.bg-red-600, .bg-red-600 {
+        font-weight: 800 !important;
+        font-family: var(--gd-font-sans) !important;
+        letter-spacing: 0.05em !important;
+        text-transform: uppercase !important;
+        background: linear-gradient(135deg, #2b0d55 0%, #4c1d95 52%, #6d28d9 100%) !important;
+        color: var(--gd-gold) !important;
+        border: 1.5px solid var(--gd-gold) !important;
+        box-shadow: 0 10px 28px rgba(76, 29, 149, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
+      }
+      .solid-blue-vip-btn:hover, .ai-model-btn:hover,
+      a.bg-red-600:hover, button.bg-red-600:hover, .bg-red-600:hover {
+        transform: translateY(-2px) !important;
+        border-color: var(--gd-gold-soft) !important;
+        box-shadow: 0 14px 36px rgba(109, 40, 217, 0.65), 0 0 0 1px rgba(245, 185, 33, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+      }
+      .solid-blue-vip-btn span:last-child {
+        font-size: 10.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.04em !important;
+        line-height: 1.3 !important;
+        opacity: 0.92 !important;
+        color: #f3e8ff !important;
+      }
       .ai-model-btn img {
-        height: 34px !important;
-        width: 34px !important;
+        height: 112px !important;
+        width: 112px !important;
+        object-fit: contain !important;
+        flex-shrink: 0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
       }
-    }
-
-    /* Kill maroon/red glow on cards, photos, and blog */
-    .border-primary, [class*="border-[#a51d24]"], [class*="border-red"],
-    .rounded-lg.border, .rounded-xl.border, .rounded-2xl.border,
-    .bg-card, [class*="bg-card"], [class*="card"], img, iframe, article, .episode-card {
-      border-color: rgba(255, 255, 255, 0.1) !important;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.85) !important;
-    }
-    .hover\:border-primary\/30:hover,
-    .hover\:border-primary\/40:hover,
-    .hover\:border-primary\/50:hover,
-    [class*="hover:border-primary"]:hover {
-      border-color: rgba(255, 255, 255, 0.22) !important;
-    }
-  
-    /* Add clean 20px vertical space above and below NEW EPISODES WEEKLY bubble */
-    .inline-flex.flex-col.items-center,
-    [class*="rounded-full"][class*="border-primary"] {
-      margin-top: 20px !important;
-      margin-bottom: 20px !important;
-    }
-
-    /* Episodes page: black backdrop, blue cards, white type */
-    body[data-page="episodes"] {
-      background: #000000 !important;
-    }
-    body[data-page="episodes"] #grimaldi-watch-stage {
-      margin-top: 80px !important;
-      scroll-margin-top: 112px;
-    }
-    body[data-page="episodes"] [class*="bg-cover"] {
-      background-image: none !important;
-      background-color: #000000 !important;
-    }
-    body[data-page="episodes"] [class*="backdrop-blur"] {
-      background-color: #000000 !important;
-    }
-    body[data-page="episodes"] h1,
-    body[data-page="episodes"] h2,
-    body[data-page="episodes"] .text-foreground {
-      color: #ffffff !important;
-    }
-    body[data-page="episodes"] .grid .bg-card.rounded-2xl,
-    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl {
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 70%, #1e3a8a 100%) !important;
-      border: 1px solid #60a5fa !important;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35) !important;
-      color: #ffffff !important;
-    }
-    body[data-page="episodes"] .grid .bg-card.rounded-2xl h3,
-    body[data-page="episodes"] .grid .bg-card.rounded-2xl p,
-    body[data-page="episodes"] .grid .bg-card.rounded-2xl span,
-    body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-foreground,
-    body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-muted-foreground,
-    body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-primary,
-    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl h3,
-    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl p,
-    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl span,
-    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-foreground,
-    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-muted-foreground,
-    body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-primary {
-      color: #ffffff !important;
-    }
-
-    /* Blog page: same blue cards + black backdrop as Episodes */
-    body[data-page="blog"] {
-      background: #000000 !important;
-    }
-    body[data-page="blog"] [class*="bg-cover"],
-    body[data-page="photos"] [class*="bg-cover"] {
-      background-image: none !important;
-      background-color: #000000 !important;
-    }
-    body[data-page="blog"] [class*="backdrop-blur"],
-    body[data-page="photos"] [class*="backdrop-blur"] {
-      background-color: #000000 !important;
-    }
-    body[data-page="blog"] h1,
-    body[data-page="blog"] h2,
-    body[data-page="blog"] .text-foreground {
-      color: #ffffff !important;
-    }
-    body[data-page="blog"] .grid .bg-card.rounded-2xl {
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 70%, #1e3a8a 100%) !important;
-      border: 1px solid #60a5fa !important;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35) !important;
-      color: #ffffff !important;
-    }
-    body[data-page="blog"] .grid .bg-card.rounded-2xl h1,
-    body[data-page="blog"] .grid .bg-card.rounded-2xl h3,
-    body[data-page="blog"] .grid .bg-card.rounded-2xl p,
-    body[data-page="blog"] .grid .bg-card.rounded-2xl span,
-    body[data-page="blog"] .grid .bg-card.rounded-2xl .text-foreground,
-    body[data-page="blog"] .grid .bg-card.rounded-2xl .text-muted-foreground,
-    body[data-page="blog"] .grid .bg-card.rounded-2xl .text-primary {
-      color: #ffffff !important;
-    }
-    body[data-page="blog"] article.bg-card,
-    body[data-page="blog"] .max-w-2xl .bg-card {
-      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 70%, #1e3a8a 100%) !important;
-      border: 1px solid #60a5fa !important;
-      color: #ffffff !important;
-    }
-    body[data-page="blog"] article.bg-card h1,
-    body[data-page="blog"] article.bg-card p,
-    body[data-page="blog"] article.bg-card span,
-    body[data-page="blog"] .max-w-2xl .bg-card h1,
-    body[data-page="blog"] .max-w-2xl .bg-card p,
-    body[data-page="blog"] .max-w-2xl .bg-card span,
-    body[data-page="blog"] .prose {
-      color: #ffffff !important;
-    }
-
-    /* === POLISH LAYER — Red, White & Blue accents (2026-10-04) === */
-    /* Subtle navy tint instead of pure black */
-    body, html, #root {
-      background: linear-gradient(180deg, #0a1128 0%, #050505 30%) !important;
-      background-color: #050505 !important;
-    }
-    /* Headings get a subtle red underline accent */
-    h1, h2 {
-      position: relative;
-    }
-    /* Cards get subtle blue border glow */
-    .bg-card, [class~="bg-card"] {
-      border: 1px solid rgba(59, 130, 246, 0.15) !important;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
-    }
-    /* Links pop with brighter blue */
-    a:not(.btn):not(.grit-nav-link) {
-      transition: color 0.2s ease !important;
-    }
-    /* Buttons: red gradient glow */
-    button.bg-red-600, a.bg-red-600, .bg-red-600 {
-      background: linear-gradient(180deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%) !important;
-      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4), inset 0 1px 0 rgba(255,255,255,0.2) !important;
-      border: 1px solid rgba(255,255,255,0.15) !important;
-    }
-    button.bg-red-600:hover, a.bg-red-600:hover {
-      box-shadow: 0 6px 24px rgba(220, 38, 38, 0.6), inset 0 1px 0 rgba(255,255,255,0.2) !important;
-      transform: translateY(-1px) !important;
-    }
-    /* Section dividers: subtle red line */
-    hr, .divide-y > * {
-      border-color: rgba(220, 38, 38, 0.12) !important;
-    }
-  </style>
-  <script>
-    (function () {
-      function markGrimaldiPage() {
-        if (!document.body) return;
-        var path = (location.pathname || "").toLowerCase();
-        var page = "";
-        if (path.indexOf("/episodes") !== -1) page = "episodes";
-        else if (path.indexOf("/blog") !== -1) page = "blog";
-        else if (path.indexOf("/funnyphotos") !== -1 || path.indexOf("/gallery") !== -1) page = "photos";
-        document.body.dataset.page = page;
+      @media (max-width: 480px) {
+        .ai-model-btn img {
+          height: 88px !important;
+          width: 88px !important;
+        }
       }
-      document.addEventListener("DOMContentLoaded", markGrimaldiPage);
-      window.addEventListener("popstate", markGrimaldiPage);
-      setInterval(markGrimaldiPage, 400);
-    })();
-  </script>
-</head>
+
+      /* Scoped Card & Media Polish (no boxy shadows on transparent icons/logos) */
+      .border-primary, [class*="border-[#a51d24]"], [class*="border-red"],
+      .rounded-lg.border, .rounded-xl.border, .rounded-2xl.border,
+      article, .episode-card {
+        border-color: var(--gd-border) !important;
+      }
+      .hover\:border-primary\/30:hover,
+      .hover\:border-primary\/40:hover,
+      .hover\:border-primary\/50:hover,
+      [class*="hover:border-primary"]:hover {
+        border-color: var(--gd-border-gold) !important;
+      }
+      hr, .divide-y > * {
+        border-color: rgba(168, 125, 252, 0.14) !important;
+      }
+      a:not(.btn):not(.grit-nav-link) {
+        transition: color 0.18s ease, opacity 0.18s ease;
+      }
+
+      /* Clean breathing room around NEW EPISODES WEEKLY badge */
+      .inline-flex.flex-col.items-center,
+      [class*="rounded-full"][class*="border-primary"] {
+        margin-top: 20px !important;
+        margin-bottom: 20px !important;
+      }
+
+      /* Episodes, Blog & Photos Pages — Cohesive Royal Purple & Gold */
+      body[data-page="episodes"],
+      body[data-page="blog"],
+      body[data-page="photos"] {
+        background:
+          radial-gradient(ellipse 85% 40% at 50% -5%, rgba(109, 40, 217, 0.24) 0%, transparent 70%),
+          var(--gd-bg) !important;
+      }
+      body[data-page="episodes"] #grimaldi-watch-stage {
+        margin-top: 88px !important;
+        scroll-margin-top: 118px;
+      }
+      body[data-page="episodes"] [class*="bg-cover"],
+      body[data-page="blog"] [class*="bg-cover"],
+      body[data-page="photos"] [class*="bg-cover"] {
+        background-image: none !important;
+        background-color: transparent !important;
+      }
+      body[data-page="episodes"] [class*="backdrop-blur"],
+      body[data-page="blog"] [class*="backdrop-blur"],
+      body[data-page="photos"] [class*="backdrop-blur"] {
+        background-color: rgba(7, 4, 13, 0.88) !important;
+      }
+      body[data-page="episodes"] h1,
+      body[data-page="episodes"] h2,
+      body[data-page="episodes"] .text-foreground,
+      body[data-page="blog"] h1,
+      body[data-page="blog"] h2,
+      body[data-page="blog"] .text-foreground {
+        color: #ffffff !important;
+      }
+
+      body[data-page="episodes"] .grid .bg-card.rounded-2xl,
+      body[data-page="episodes"] .snap-start .bg-card.rounded-2xl,
+      body[data-page="blog"] .grid .bg-card.rounded-2xl,
+      body[data-page="blog"] article.bg-card,
+      body[data-page="blog"] .max-w-2xl .bg-card {
+        background: linear-gradient(180deg, rgba(67, 24, 134, 0.92) 0%, rgba(40, 14, 84, 0.96) 72%, rgba(28, 9, 60, 0.98) 100%) !important;
+        border: 1.5px solid rgba(245, 185, 33, 0.58) !important;
+        box-shadow: 0 12px 32px rgba(10, 3, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+        color: #ffffff !important;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease !important;
+      }
+      body[data-page="episodes"] .grid .bg-card.rounded-2xl:hover,
+      body[data-page="episodes"] .snap-start .bg-card.rounded-2xl:hover,
+      body[data-page="blog"] .grid .bg-card.rounded-2xl:hover {
+        transform: translateY(-3px);
+        border-color: var(--gd-gold) !important;
+        box-shadow: 0 18px 40px rgba(76, 29, 149, 0.45), 0 0 0 1px rgba(245, 185, 33, 0.25) !important;
+      }
+      body[data-page="episodes"] .grid .bg-card.rounded-2xl h3,
+      body[data-page="episodes"] .snap-start .bg-card.rounded-2xl h3,
+      body[data-page="blog"] .grid .bg-card.rounded-2xl h1,
+      body[data-page="blog"] .grid .bg-card.rounded-2xl h3,
+      body[data-page="blog"] article.bg-card h1,
+      body[data-page="blog"] .max-w-2xl .bg-card h1 {
+        color: #ffffff !important;
+      }
+      body[data-page="episodes"] .grid .bg-card.rounded-2xl p,
+      body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-muted-foreground,
+      body[data-page="episodes"] .snap-start .bg-card.rounded-2xl p,
+      body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-muted-foreground,
+      body[data-page="blog"] .grid .bg-card.rounded-2xl p,
+      body[data-page="blog"] .grid .bg-card.rounded-2xl .text-muted-foreground,
+      body[data-page="blog"] article.bg-card p,
+      body[data-page="blog"] .max-w-2xl .bg-card p,
+      body[data-page="blog"] .prose {
+        color: #e9e2f8 !important;
+      }
+      body[data-page="episodes"] .grid .bg-card.rounded-2xl .text-primary,
+      body[data-page="episodes"] .snap-start .bg-card.rounded-2xl .text-primary,
+      body[data-page="blog"] .grid .bg-card.rounded-2xl .text-primary {
+        color: var(--gd-gold) !important;
+      }
+
+      /* Drawer SAM Login inputs focus polish */
+      #drawerSamUser:focus, #drawerSamPass:focus {
+        border-color: var(--gd-gold) !important;
+        box-shadow: 0 0 0 2px rgba(245, 185, 33, 0.22);
+      }
+
+      /* Unified Showcase Sections: Kings Corner, Bible Promo, Today's Board */
+      #kings-corner, #todays-board {
+        display: block;
+        margin: 28px auto;
+        width: calc(100% - 24px);
+        max-width: 880px;
+        background:
+          radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.26) 0%, transparent 52%),
+          linear-gradient(180deg, #2f1162 0%, #1d0940 100%);
+        border: 1px solid rgba(168, 125, 252, 0.34);
+        border-radius: 20px;
+        padding: 24px 26px;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        font-family: var(--gd-font-sans);
+        color: #eef1fa;
+        text-align: left;
+        box-sizing: border-box;
+        scroll-margin-top: 128px;
+      }
+      #kings-corner .head, #todays-board .head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(168, 125, 252, 0.2);
+      }
+      #kings-corner h2, #todays-board h2 {
+        font-family: var(--gd-font-display);
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #ffffff;
+        margin: 0;
+        line-height: 1.15;
+      }
+      #kings-corner .kc-crown {
+        height: 28px;
+        width: auto;
+        vertical-align: middle;
+        filter: drop-shadow(0 2px 8px rgba(245, 185, 33, 0.4));
+      }
+      #todays-board .h2-star {
+        color: var(--gd-gold);
+        font-size: 0.92em;
+        text-shadow: 0 0 12px rgba(245, 185, 33, 0.55);
+      }
+      #kings-corner .sub, #todays-board .sub {
+        color: #c2b8d8;
+        font-size: 13.5px;
+        line-height: 1.45;
+        margin-top: 5px;
+      }
+      #kings-corner .view-link, #todays-board .view-link {
+        color: var(--gd-gold-soft);
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(245, 185, 33, 0.12);
+        border: 1px solid rgba(245, 185, 33, 0.42);
+        text-decoration: none;
+        transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      }
+      #kings-corner .view-link:hover, #todays-board .view-link:hover {
+        background: rgba(245, 185, 33, 0.22);
+        border-color: var(--gd-gold);
+        color: #ffffff;
+        transform: translateY(-1px);
+      }
+      #kings-corner .fineprint, #todays-board .fineprint {
+        color: #9e94b8;
+        font-size: 12px;
+        line-height: 1.55;
+        margin-top: 14px;
+      }
+
+      /* Pick Rows & Slate Cards */
+      #kings-corner .pickrow, #todays-board .slate-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        background: linear-gradient(180deg, rgba(66, 26, 134, 0.88) 0%, rgba(42, 14, 88, 0.95) 100%);
+        border: 1px solid rgba(168, 125, 252, 0.34);
+        border-radius: 14px;
+        box-shadow: 0 8px 22px rgba(10, 2, 26, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      }
+      #kings-corner .pickrow:last-of-type, #todays-board .slate-card:last-of-type {
+        margin-bottom: 2px;
+      }
+      #kings-corner .has-analysis, #todays-board .has-analysis {
+        cursor: pointer;
+      }
+      #kings-corner .pickrow.has-analysis:hover, #todays-board .slate-card.has-analysis:hover {
+        transform: translateY(-1px);
+        border-color: rgba(245, 185, 33, 0.65);
+        box-shadow: 0 12px 28px rgba(10, 2, 26, 0.48), 0 0 0 1px rgba(245, 185, 33, 0.2);
+      }
+      #kings-corner .lg, #todays-board .lg {
+        flex: none;
+        width: 52px;
+        font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--gd-gold-soft);
+        border: 1px solid rgba(245, 185, 33, 0.45);
+        border-radius: 8px;
+        text-align: center;
+        padding: 5px 0;
+        background: rgba(245, 185, 33, 0.14);
+      }
+      #kings-corner .match, #todays-board .sc-match {
+        flex: 1;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #f4f6fc;
+        min-width: 0;
+      }
+      #kings-corner .team-logo, #todays-board .team-logo {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        vertical-align: -6px;
+        margin-right: 6px;
+      }
+      #kings-corner .pickline {
+        font-size: 14.5px;
+        color: #c2b8d8;
+        flex: 1 1 220px;
+      }
+      #kings-corner .pickline b {
+        color: #34e877;
+      }
+      #kings-corner .conf, #todays-board .conf {
+        flex: none;
+        text-align: right;
+      }
+      #todays-board .conf {
+        margin-left: auto;
+        order: 2;
+      }
+      #kings-corner .conf .lab, #todays-board .conf .lab {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #a99ec4;
+      }
+      #kings-corner .conf .val, #todays-board .conf .val {
+        font-size: 17px;
+        font-weight: 800;
+        color: #ffffff;
+      }
+      #kings-corner .conf-bar, #todays-board .conf-bar {
+        width: 62px;
+        height: 4px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+        margin-top: 4px;
+        margin-left: auto;
+      }
+      #kings-corner .conf-bar span, #todays-board .conf-bar span {
+        display: block;
+        height: 100%;
+        border-radius: 99px;
+        background: var(--gd-gold);
+      }
+      #kings-corner .conf-bar.hi span, #todays-board .conf-bar.hi span { background: #34e877; }
+      #kings-corner .conf-bar.lo span, #todays-board .conf-bar.lo span { background: #60a5fa; }
+      #todays-board .sc-lock {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--gd-gold);
+        font-weight: 700;
+        font-size: 13.5px;
+        white-space: nowrap;
+      }
+      #todays-board .sc-open {
+        margin-left: auto;
+        color: #c2b8d8;
+        font-size: 14px;
+        white-space: nowrap;
+        order: 3;
+      }
+      #todays-board .slate-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(168, 125, 252, 0.18);
+        flex-wrap: wrap;
+      }
+      #todays-board .slate-foot p {
+        color: #b6adc9;
+        font-size: 13.5px;
+        margin: 0;
+        flex: 1 1 280px;
+      }
+      #todays-board .tb-btn {
+        display: inline-flex;
+        align-items: center;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 12px 24px;
+        border-radius: 999px;
+        border: 1.5px solid var(--gd-gold);
+        color: var(--gd-gold-soft);
+        background: linear-gradient(135deg, #2b0d55, #4c1d95, #6d28d9);
+        box-shadow: 0 8px 22px rgba(76, 29, 149, 0.45);
+        text-decoration: none;
+        white-space: nowrap;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+      }
+      #todays-board .tb-btn:hover {
+        transform: translateY(-2px);
+        color: #ffffff;
+        box-shadow: 0 12px 28px rgba(109, 40, 217, 0.65), 0 0 0 1px rgba(245, 185, 33, 0.35);
+      }
+
+      /* Expandable SAM Analysis Drawer */
+      #kings-corner .analysis-body, #todays-board .analysis-body {
+        flex: 1 1 100%;
+        margin-top: 12px;
+        background: #1a073d;
+        border: 1px solid rgba(245, 185, 33, 0.36);
+        border-radius: 13px;
+        padding: 16px 18px;
+        box-shadow: inset 0 2px 12px rgba(10, 2, 26, 0.45);
+        line-height: 1.62;
+        text-align: left;
+      }
+      #kings-corner .analysis-hdr, #todays-board .analysis-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--gd-gold-soft);
+        margin-bottom: 12px;
+        padding-bottom: 9px;
+        border-bottom: 1px solid rgba(245, 185, 33, 0.22);
+      }
+      #kings-corner .analysis-txt, #todays-board .analysis-txt {
+        white-space: normal;
+        color: #e8ecf8;
+        font-size: 14.5px;
+        line-height: 1.68;
+      }
+      #kings-corner .analysis-body .result-line, #todays-board .analysis-body .result-line {
+        display: block;
+        margin-top: 10px;
+        color: #ffd34d;
+        font-weight: 700;
+      }
+      #kings-corner .tap, #todays-board .tap {
+        font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+        color: var(--gd-gold-soft);
+        font-weight: 700;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        white-space: nowrap;
+      }
+      #kings-corner .tap::after, #todays-board .tap::after { content: " \2192"; }
+      .pk-para { margin: 0 0 12px; }
+      .pk-para:last-child { margin-bottom: 0; }
+      .pk-para strong, .pk-box-body strong { color: #ffffff; font-weight: 700; }
+      .pk-market-box {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, rgba(245, 185, 33, 0.14), rgba(245, 185, 33, 0.05));
+        border: 1px solid rgba(245, 185, 33, 0.36);
+        border-left: 3px solid var(--gd-gold);
+      }
+      .pk-box-kicker {
+        font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--gd-gold-soft);
+        margin-bottom: 5px;
+      }
+      .pk-box-body { font-size: 13.5px; line-height: 1.58; color: #eef2fb; }
+      .analysis-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        margin-top: 14px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(180, 145, 255, 0.32);
+        color: #e2e8f6;
+        font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        cursor: pointer;
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      }
+      .analysis-close:hover {
+        background: rgba(245, 185, 33, 0.16);
+        border-color: rgba(245, 185, 33, 0.55);
+        color: var(--gd-gold-soft);
+      }
+
+      /* Bible Feature Card — Unified 880px Showcase Banner */
+      #bible-promo-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin: 28px auto;
+        width: calc(100% - 24px);
+        max-width: 880px;
+        padding: 28px 32px;
+        text-decoration: none;
+        text-align: left;
+        background:
+          radial-gradient(circle at 85% 50%, rgba(245, 185, 33, 0.16) 0%, transparent 55%),
+          linear-gradient(135deg, #2c0f5c 0%, #1c083d 55%, #3b157a 100%);
+        border: 1.5px solid rgba(245, 185, 33, 0.55);
+        border-radius: 20px;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        box-sizing: border-box;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      #bible-promo-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--gd-gold);
+        box-shadow: 0 22px 52px rgba(76, 29, 149, 0.45), 0 0 0 1px rgba(245, 185, 33, 0.3);
+      }
+      #bible-promo-card .bible-left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      #bible-promo-card .bible-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        background: rgba(245, 185, 33, 0.12);
+        border: 1px solid rgba(245, 185, 33, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      #bible-promo-card .bible-title {
+        color: #ffffff;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 1.65rem;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        line-height: 1.15;
+      }
+      #bible-promo-card .bible-sub {
+        color: var(--gd-gold);
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin-top: 4px;
+        letter-spacing: 0.02em;
+      }
+      #bible-promo-card .bible-tag {
+        color: #ddd4f3;
+        font-size: 0.88rem;
+        font-style: italic;
+        margin-top: 3px;
+      }
+      #bible-promo-card .bible-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+        color: var(--gd-gold-soft);
+        font-weight: 800;
+        padding: 13px 28px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        border: 1.5px solid var(--gd-gold);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+      #bible-promo-card:hover .bible-cta {
+        color: #ffffff;
+        background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%);
+      }
+
+      /* Mobile Responsive Polish */
+      @media (max-width: 640px) {
+        #kings-corner, #todays-board {
+          padding: 18px 16px;
+          border-radius: 16px;
+        }
+        #kings-corner .head, #todays-board .head {
+          flex-direction: column;
+          gap: 10px;
+        }
+        #kings-corner .pickrow, #todays-board .slate-card {
+          row-gap: 8px;
+          padding: 13px 13px;
+        }
+        #kings-corner .conf { order: 3; margin-left: 0; text-align: left; }
+        #kings-corner .conf-bar { margin-left: 0; }
+        #kings-corner .pickline { order: 4; flex: 0 1 auto; padding-left: 12px; }
+        #kings-corner .tap-slot { order: 5; margin-left: auto; }
+        #todays-board .conf { margin-left: 0; text-align: left; }
+        #todays-board .conf-bar { margin-left: 0; }
+        #todays-board .sc-match { flex: 1 1 170px; }
+        #todays-board .sc-open, #todays-board .sc-lock {
+          margin-left: 0;
+          flex: 1 1 100%;
+          white-space: normal;
+          padding-left: 66px;
+        }
+        #todays-board .tap-slot { order: 3; margin-left: auto; }
+        #todays-board .sc-open { order: 4; }
+        #kings-corner .analysis-body, #todays-board .analysis-body { padding: 13px; }
+        #kings-corner .analysis-txt, #todays-board .analysis-txt { font-size: 14px; line-height: 1.65; }
+        #bible-promo-card {
+          flex-direction: column;
+          text-align: center;
+          padding: 24px 20px;
+          gap: 18px;
+        }
+        #bible-promo-card .bible-left {
+          flex-direction: column;
+          gap: 12px;
+        }
+        #bible-promo-card .bible-cta {
+          width: 100%;
+        }
+      }
+
+      /* Polished Grimaldi Network Footer */
+      #grimaldi-network-footer {
+        background:
+          radial-gradient(ellipse 70% 80% at 50% 0%, rgba(76, 29, 149, 0.22) 0%, transparent 70%),
+          #06030b;
+        border-top: 1px solid rgba(245, 185, 33, 0.28);
+        padding: 44px 20px 48px;
+        font-family: var(--gd-font-sans);
+        color: #c7bfd8;
+      }
+      #grimaldi-network-footer .gnf-inner {
+        max-width: 880px;
+        margin: 0 auto;
+      }
+      #grimaldi-network-footer .gnf-brand {
+        text-align: center;
+        margin-bottom: 28px;
+      }
+      #grimaldi-network-footer .gnf-title {
+        font-family: var(--gd-font-display);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      #grimaldi-network-footer .gnf-badge {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(245, 185, 33, 0.12);
+        border: 1px solid rgba(245, 185, 33, 0.35);
+        color: var(--gd-gold-soft);
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      #grimaldi-network-footer .gnf-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        padding: 24px 0;
+        border-top: 1px solid rgba(168, 125, 252, 0.15);
+        border-bottom: 1px solid rgba(168, 125, 252, 0.15);
+      }
+      @media (max-width: 640px) {
+        #grimaldi-network-footer .gnf-grid {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+      }
+      #grimaldi-network-footer .gnf-col-title {
+        font-family: var(--gd-font-display);
+        color: var(--gd-gold);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+      #grimaldi-network-footer .gnf-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      @media (max-width: 640px) {
+        #grimaldi-network-footer .gnf-links {
+          justify-content: center;
+        }
+      }
+      #grimaldi-network-footer .gnf-links a {
+        color: #d6cfe6;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 5px 11px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(168, 125, 252, 0.16);
+        transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      }
+      #grimaldi-network-footer .gnf-links a:hover {
+        background: rgba(245, 185, 33, 0.14);
+        border-color: rgba(245, 185, 33, 0.5);
+        color: var(--gd-gold-soft);
+      }
+      #grimaldi-network-footer .gnf-copy {
+        text-align: center;
+        color: #7c7296;
+        font-size: 12px;
+        margin-top: 20px;
+      }
+    </style>
+
+    <script>
+      (function () {
+        function markGrimaldiPage() {
+          if (!document.body) return;
+          var path = (location.pathname || "").toLowerCase();
+          var page = "";
+          if (path.indexOf("/episodes") !== -1) page = "episodes";
+          else if (path.indexOf("/blog") !== -1) page = "blog";
+          else if (path.indexOf("/funnyphotos") !== -1 || path.indexOf("/gallery") !== -1) page = "photos";
+          document.body.dataset.page = page;
+        }
+        document.addEventListener("DOMContentLoaded", markGrimaldiPage);
+        window.addEventListener("popstate", markGrimaldiPage);
+        setInterval(markGrimaldiPage, 400);
+      })();
+    </script>
+  </head>
   <body>
     <div id="root"></div>
+    <div id="top-cover"></div>
 
-    <a href="/Home" id="grimaldi-nav-logo" style="
-      position: fixed;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 52;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-    ">
-      <img
-        src="/grimaldi-logo-flag.jpg"
-        alt="GRIMALDI.TV"
-        style="height:46px; width:auto; max-width:min(280px,58vw); object-fit:contain; display:block;"
-      >
+    <a href="/Home" id="grimaldi-nav-logo" aria-label="GRIMALDI.TV Home">
+      <img src="/grimaldi-logo-purple-gold.jpg" alt="GRIMALDI.TV" />
     </a>
 
-  <div id="static-promo-banner" style="position:fixed;top:64px;left:0;right:0;z-index:200;background:#dc2626;color:white;text-align:center;padding:8px 0;font-size:14px;font-weight:600;letter-spacing:0.02em;">
-    USE PROMO CODE: <strong>GRIM</strong> at <a href="https://mypillow.com/GRIM" target="_blank" style="color:white;text-decoration:underline;">MyPillow.com</a>
-  </div>
+    <div id="static-promo-banner">
+      USE PROMO CODE <span class="promo-code-pill">GRIM</span> AT
+      <a href="https://mypillow.com/GRIM" target="_blank" rel="noopener">MyPillow.com</a>
+    </div>
 
-  <script>
-    window.isGrimaldiVip = function() { return true; };
+    <script>
+      window.isGrimaldiVip = function() { return true; };
 
-    (function () {
-      var SUPABASE_URL = "https://qfldfzjqufynrpnjsgex.supabase.co";
-      var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmbGRmempxdWZ5bnJwbmpzZ2V4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMjQwMTksImV4cCI6MjA5ODYwMDAxOX0.tBMQUeuoJExT9Sf6etvrpPV_ziH9D0H6uBpzkSMITNU";
-      var draftUser = "";
-      var draftPass = "";
-      var signingIn = false;
+      (function () {
+        var SUPABASE_URL = "https://qfldfzjqufynrpnjsgex.supabase.co";
+        var SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFmbGRmempxdWZ5bnJwbmpzZ2V4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMjQwMTksImV4cCI6MjA5ODYwMDAxOX0.tBMQUeuoJExT9Sf6etvrpPV_ziH9D0H6uBpzkSMITNU";
+        var draftUser = "";
+        var draftPass = "";
+        var signingIn = false;
 
-      function getUser() {
-        return localStorage.getItem("dgp_subscriber_email") || localStorage.getItem("grimaldi_subscriber") || "";
-      }
-
-      function setUser(identity) {
-        localStorage.setItem("dgp_subscriber_email", identity);
-        localStorage.setItem("grimaldi_subscriber", identity);
-        localStorage.setItem("samPremiumAccess", "yes");
-        localStorage.setItem("patriot_subscriber", "true");
-        var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
-        document.cookie = "grimaldi_sub=" + encodeURIComponent(identity) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
-        document.cookie = "dgp_subscriber_email=" + encodeURIComponent(identity) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
-        document.cookie = "samPremiumAccess=yes; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
-        if (typeof window.grantGrimaldiVip === "function") window.grantGrimaldiVip(identity);
-      }
-
-      function clearUser() {
-        localStorage.removeItem("dgp_subscriber_email");
-        localStorage.removeItem("grimaldi_subscriber");
-        localStorage.removeItem("samPremiumAccess");
-        localStorage.removeItem("patriot_subscriber");
-        var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
-        document.cookie = "grimaldi_sub=; Max-Age=0; Path=/" + domain;
-        document.cookie = "dgp_subscriber_email=; Max-Age=0; Path=/" + domain;
-        document.cookie = "samPremiumAccess=; Max-Age=0; Path=/" + domain;
-      }
-
-      function showErr(msg) {
-        var err = document.getElementById("drawerSamErr");
-        if (!err) return;
-        err.textContent = msg;
-        err.style.display = "block";
-      }
-
-      async function signInNow(fromEl) {
-        if (signingIn) return;
-        var box = (fromEl && fromEl.closest) ? fromEl.closest("#drawer-sam-login") : document.getElementById("drawer-sam-login");
-        var uEl = box ? box.querySelector("#drawerSamUser") : document.getElementById("drawerSamUser");
-        var pEl = box ? box.querySelector("#drawerSamPass") : document.getElementById("drawerSamPass");
-        var btn = box ? box.querySelector("#drawerSamBtn") : document.getElementById("drawerSamBtn");
-        var u = ((uEl && uEl.value) || draftUser || "").trim();
-        var p = ((pEl && pEl.value) || draftPass || "");
-        if (!u || !p) {
-          showErr("Enter your username/email and password.");
-          return;
+        function getUser() {
+          return localStorage.getItem("dgp_subscriber_email") || localStorage.getItem("grimaldi_subscriber") || "";
         }
-        signingIn = true;
-        if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
-        try {
-          var res = await fetch("https://ai.grimaldi.tv/api/verify-login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ username: u, password: p })
-          });
-          var result = await res.json();
-          if (result && result.ok) {
-            setUser(result.username || result.email || u);
-            draftUser = "";
-            draftPass = "";
-            var liveBox = document.getElementById("drawer-sam-login");
-            if (liveBox) paint(liveBox);
-          } else {
-            showErr((result && result.error) ? result.error : "Login failed against sam_bettors.");
+
+        function setUser(identity) {
+          localStorage.setItem("dgp_subscriber_email", identity);
+          localStorage.setItem("grimaldi_subscriber", identity);
+          localStorage.setItem("samPremiumAccess", "yes");
+          localStorage.setItem("patriot_subscriber", "true");
+          var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
+          document.cookie = "grimaldi_sub=" + encodeURIComponent(identity) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+          document.cookie = "dgp_subscriber_email=" + encodeURIComponent(identity) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+          document.cookie = "samPremiumAccess=yes; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+          if (typeof window.grantGrimaldiVip === "function") window.grantGrimaldiVip(identity);
+        }
+
+        function clearUser() {
+          localStorage.removeItem("dgp_subscriber_email");
+          localStorage.removeItem("grimaldi_subscriber");
+          localStorage.removeItem("samPremiumAccess");
+          localStorage.removeItem("patriot_subscriber");
+          var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
+          document.cookie = "grimaldi_sub=; Max-Age=0; Path=/" + domain;
+          document.cookie = "dgp_subscriber_email=; Max-Age=0; Path=/" + domain;
+          document.cookie = "samPremiumAccess=; Max-Age=0; Path=/" + domain;
+        }
+
+        function showErr(msg) {
+          var err = document.getElementById("drawerSamErr");
+          if (!err) return;
+          err.textContent = msg;
+          err.style.display = "block";
+        }
+
+        async function signInNow(fromEl) {
+          if (signingIn) return;
+          var box = (fromEl && fromEl.closest) ? fromEl.closest("#drawer-sam-login") : document.getElementById("drawer-sam-login");
+          var uEl = box ? box.querySelector("#drawerSamUser") : document.getElementById("drawerSamUser");
+          var pEl = box ? box.querySelector("#drawerSamPass") : document.getElementById("drawerSamPass");
+          var btn = box ? box.querySelector("#drawerSamBtn") : document.getElementById("drawerSamBtn");
+          var u = ((uEl && uEl.value) || draftUser || "").trim();
+          var p = ((pEl && pEl.value) || draftPass || "");
+          if (!u || !p) {
+            showErr("Enter your username/email and password.");
+            return;
+          }
+          signingIn = true;
+          if (btn) { btn.disabled = true; btn.textContent = "Verifying..."; }
+          try {
+            var res = await fetch("https://ai.grimaldi.tv/api/verify-login", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({ username: u, password: p })
+            });
+            var result = await res.json();
+            if (result && result.ok) {
+              setUser(result.username || result.email || u);
+              draftUser = "";
+              draftPass = "";
+              var liveBox = document.getElementById("drawer-sam-login");
+              if (liveBox) paint(liveBox);
+              window.location.reload();
+            } else {
+              showErr((result && result.error) ? result.error : "Login failed against sam_bettors.");
+              if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
+            }
+          } catch (e) {
+            showErr("Could not reach sam_bettors login.");
             if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
           }
-        } catch (e) {
-          showErr("Could not reach sam_bettors login.");
-          if (btn) { btn.disabled = false; btn.textContent = "Sign In"; }
+          signingIn = false;
         }
-        signingIn = false;
-      }
 
-      function paint(box) {
-        var user = getUser();
-        if (user) {
+        function paint(box) {
+          var user = getUser();
+          if (user) {
+            box.innerHTML =
+              '<div style="color:#c2b8d8;font-size:12px;font-family:var(--gd-font-sans);">Signed in as <strong style="color:#ffe27a;">' +
+              user.replace(/[<>&]/g, "") +
+              '</strong></div>' +
+              '<button type="button" id="drawerSamLogout" style="width:100%;padding:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;font-weight:700;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;border-radius:10px;cursor:pointer;">Sign Out</button>';
+            return;
+          }
           box.innerHTML =
-            '<div style="color:#a1a1aa;font-size:12px;font-family:system-ui,sans-serif;">Signed in as <strong style="color:#fff;">' +
-            user.replace(/[<>&]/g, "") +
-            '</strong></div>' +
-            '<button type="button" id="drawerSamLogout" style="width:100%;padding:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#f87171;font-weight:700;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;border-radius:10px;cursor:pointer;">Sign Out</button>';
-          return;
+            '<input id="drawerSamUser" type="text" placeholder="Username or Email" autocomplete="username" style="width:100%;padding:11px 14px;background:#160c29;border:1px solid rgba(168,125,252,0.28);border-radius:10px;color:#fff;font-size:13px;outline:none;box-sizing:border-box;">' +
+            '<input id="drawerSamPass" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;padding:11px 14px;background:#160c29;border:1px solid rgba(168,125,252,0.28);border-radius:10px;color:#fff;font-size:13px;outline:none;box-sizing:border-box;">' +
+            '<div id="drawerSamErr" style="display:none;color:#fca5a5;font-size:11px;line-height:1.4;"></div>' +
+            '<button type="button" id="drawerSamBtn" style="width:100%;padding:11px;background:linear-gradient(135deg,#2b0d55,#4c1d95,#6d28d9);color:#ffe27a;font-weight:800;font-size:13px;letter-spacing:0.07em;text-transform:uppercase;border:1.5px solid #f5b921;border-radius:10px;cursor:pointer;box-shadow:0 6px 18px rgba(76,29,149,0.45);">Sign In</button>';
+          var userEl = document.getElementById("drawerSamUser");
+          var pass = document.getElementById("drawerSamPass");
+          if (userEl) userEl.value = draftUser;
+          if (pass) pass.value = draftPass;
         }
-        box.innerHTML =
-          '<input id="drawerSamUser" type="text" placeholder="Username or Email" autocomplete="username" style="width:100%;padding:11px 14px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#fff;font-size:13px;outline:none;box-sizing:border-box;">' +
-          '<input id="drawerSamPass" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;padding:11px 14px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.15);border-radius:10px;color:#fff;font-size:13px;outline:none;box-sizing:border-box;">' +
-          '<div id="drawerSamErr" style="display:none;color:#f87171;font-size:11px;line-height:1.4;"></div>' +
-          '<button type="button" id="drawerSamBtn" style="width:100%;padding:11px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;font-weight:700;font-size:13px;letter-spacing:0.06em;text-transform:uppercase;border:none;border-radius:10px;cursor:pointer;">Sign In</button>';
-        var userEl = document.getElementById("drawerSamUser");
-        var pass = document.getElementById("drawerSamPass");
-        if (userEl) userEl.value = draftUser;
-        if (pass) pass.value = draftPass;
-      }
 
-      function mount() {
-        if (document.getElementById("drawer-sam-login")) return;
-        var nodes = document.querySelectorAll("aside div");
-        var account = null;
-        for (var i = 0; i < nodes.length; i++) {
-          if (nodes[i].childNodes.length === 1 && String(nodes[i].textContent || "").trim() === "ACCOUNT") {
-            account = nodes[i];
-            break;
+        function mount() {
+          if (document.getElementById("drawer-sam-login")) return;
+          var nodes = document.querySelectorAll("aside div");
+          var account = null;
+          for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].childNodes.length === 1 && String(nodes[i].textContent || "").trim() === "ACCOUNT") {
+              account = nodes[i];
+              break;
+            }
+          }
+          if (!account) return;
+          var box = document.createElement("div");
+          box.id = "drawer-sam-login";
+          box.style.cssText = "padding:8px 10px 18px;display:flex;flex-direction:column;gap:8px;";
+          account.insertAdjacentElement("afterend", box);
+          paint(box);
+        }
+
+        document.addEventListener("input", function (e) {
+          if (e.target && e.target.id === "drawerSamUser") draftUser = e.target.value;
+          if (e.target && e.target.id === "drawerSamPass") draftPass = e.target.value;
+        }, true);
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && e.target && (e.target.id === "drawerSamUser" || e.target.id === "drawerSamPass")) {
+            e.preventDefault();
+            e.stopPropagation();
+            signInNow(e.target);
+          }
+        }, true);
+
+        document.addEventListener("click", function (e) {
+          var t = e.target;
+          if (!t) return;
+          if (t.id === "drawerSamBtn") {
+            e.preventDefault();
+            e.stopPropagation();
+            signInNow(t);
+          }
+          if (t.id === "drawerSamLogout") {
+            e.preventDefault();
+            e.stopPropagation();
+            clearUser();
+            var box = document.getElementById("drawer-sam-login");
+            if (box) paint(box);
+          }
+        }, true);
+
+        var obs = new MutationObserver(mount);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
+        else mount();
+      })();
+
+      (function () {
+        var HANDOFF = "https://ai.grimaldi.tv/sso/handoff?to=";
+        function isParlayKings(href) {
+          try {
+            var host = new URL(href, location.href).hostname.toLowerCase();
+            return host === "parlaykings.net" || host === "www.parlaykings.net" || host === "parlaykings.app" || host === "www.parlaykings.app";
+          } catch (err) {
+            return false;
           }
         }
-        if (!account) return;
-        var box = document.createElement("div");
-        box.id = "drawer-sam-login";
-        box.style.cssText = "padding:8px 10px 18px;display:flex;flex-direction:column;gap:8px;";
-        account.insertAdjacentElement("afterend", box);
-        paint(box);
-      }
-
-      document.addEventListener("input", function (e) {
-        if (e.target && e.target.id === "drawerSamUser") draftUser = e.target.value;
-        if (e.target && e.target.id === "drawerSamPass") draftPass = e.target.value;
-      }, true);
-
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" && e.target && (e.target.id === "drawerSamUser" || e.target.id === "drawerSamPass")) {
+        function syncVipCookies() {
+          try {
+            var email = localStorage.getItem("dgp_subscriber_email") || localStorage.getItem("grimaldi_subscriber") || "";
+            var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
+            if (email) {
+              document.cookie = "grimaldi_sub=" + encodeURIComponent(email) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+              document.cookie = "dgp_subscriber_email=" + encodeURIComponent(email) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+            }
+            if (email || localStorage.getItem("samPremiumAccess") === "yes") {
+              document.cookie = "samPremiumAccess=yes; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+            }
+          } catch (err) {}
+        }
+        function handoffUrl(dest) {
+          return HANDOFF + encodeURIComponent(dest);
+        }
+        document.addEventListener("click", function (e) {
+          var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+          if (!a || !isParlayKings(a.href)) return;
           e.preventDefault();
-          e.stopPropagation();
-          signInNow(e.target);
-        }
-      }, true);
+          syncVipCookies();
+          var url = handoffUrl(a.href);
+          if (a.target === "_blank") window.open(url, "_blank", "noopener");
+          else location.href = url;
+        }, true);
+      })();
+    </script>
 
-      document.addEventListener("click", function (e) {
-        var t = e.target;
-        if (!t) return;
-        if (t.id === "drawerSamBtn") {
-          e.preventDefault();
-          e.stopPropagation();
-          signInNow(t);
-        }
-        if (t.id === "drawerSamLogout") {
-          e.preventDefault();
-          e.stopPropagation();
-          clearUser();
-          var box = document.getElementById("drawer-sam-login");
-          if (box) paint(box);
-        }
-      }, true);
+    <script src="/assets/episode-watch.js?v=20261222-r4"></script>
 
-      var obs = new MutationObserver(mount);
-      obs.observe(document.documentElement, { childList: true, subtree: true });
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
-      else mount();
-    })();
-
-    (function () {
-      var HANDOFF = "https://ai.grimaldi.tv/sso/handoff?to=";
-      function isParlayKings(href) {
-        try {
-          var host = new URL(href, location.href).hostname.toLowerCase();
-          return host === "parlaykings.net" || host === "www.parlaykings.net" || host === "parlaykings.app" || host === "www.parlaykings.app";
-        } catch (err) {
-          return false;
-        }
-      }
-      function syncVipCookies() {
-        try {
-          var email = localStorage.getItem("dgp_subscriber_email") || localStorage.getItem("grimaldi_subscriber") || "";
-          var domain = location.hostname.indexOf("grimaldi.tv") !== -1 ? "; Domain=.grimaldi.tv" : "";
-          if (email) {
-            document.cookie = "grimaldi_sub=" + encodeURIComponent(email) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
-            document.cookie = "dgp_subscriber_email=" + encodeURIComponent(email) + "; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+    <script>
+      /* Bible promo injection — inserts a polished Bible showcase banner below "GOD BLESS THE USA!" */
+      (function() {
+        function injectBible() {
+          if (document.getElementById('bible-promo-card')) return true;
+          var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          var node, target = null;
+          while (node = walker.nextNode()) {
+            if (node.nodeValue && node.nodeValue.indexOf('GOD BLESS THE USA') !== -1) {
+              target = node.parentElement;
+              try { target.style.setProperty('color', '#f5b921', 'important'); } catch (e) {}
+              break;
+            }
           }
-          if (email || localStorage.getItem("samPremiumAccess") === "yes") {
-            document.cookie = "samPremiumAccess=yes; Max-Age=31536000; Path=/" + domain + "; SameSite=Lax";
+          if (!target) return false;
+          var card = document.createElement('a');
+          card.id = 'bible-promo-card';
+          card.href = 'https://bible.grimaldi.tv';
+          card.innerHTML =
+            '<div class="bible-left">' +
+              '<div class="bible-icon"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2h-2v7H4v2h7v11h2V11h7V9h-7V2z" fill="#f5b921" stroke="#fff3c4" stroke-width="0.4"/></svg></div>' +
+              '<div>' +
+                '<div class="bible-title">THE HOLY BIBLE</div>' +
+                '<div class="bible-sub">King James Version</div>' +
+                '<div class="bible-tag">Read it. Search it. Share it.</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="bible-cta">Read the Bible &rarr;</div>';
+          var container = target;
+          while (container && container !== document.body && !container.nextElementSibling) {
+            container = container.parentElement;
           }
-        } catch (err) {}
-      }
-      function handoffUrl(dest) {
-        return HANDOFF + encodeURIComponent(dest);
-      }
-      document.addEventListener("click", function (e) {
-        var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
-        if (!a || !isParlayKings(a.href)) return;
-        e.preventDefault();
-        syncVipCookies();
-        var url = handoffUrl(a.href);
-        if (a.target === "_blank") window.open(url, "_blank", "noopener");
-        else location.href = url;
-      }, true);
-    })();
-  </script>
-<script src="/assets/episode-watch.js?v=20260903-watch5"></script>
-<script>
-/* Bible promo injection — inserts a Bible card below "GOD BLESS THE USA!" */
-(function() {
-  function injectBible() {
-    if (document.getElementById('bible-promo-card')) return true;
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    var node, target = null;
-    while (node = walker.nextNode()) {
-      if (node.nodeValue && node.nodeValue.indexOf('GOD BLESS THE USA') !== -1) {
-        target = node.parentElement;
-        break;
-      }
-    }
-    if (!target) return false;
-    var card = document.createElement('a');
-    card.id = 'bible-promo-card';
-    card.href = 'https://bible.grimaldi.tv';
-    card.style.cssText = 'display:block;margin:32px auto;max-width:560px;padding:0;text-align:center;text-decoration:none;background:linear-gradient(180deg,#1e3a8a 0%,#1e40af 60%,#1d4ed8 100%);border-radius:20px;box-shadow:0 0 40px rgba(30,64,175,.6),0 8px 32px rgba(0,0,0,.4);position:relative;overflow:hidden;border-top:6px solid #dc2626;border-bottom:6px solid #ffffff;';
-    card.innerHTML = '<div style="padding:36px 24px 32px;">' +
-      '<div style="margin-bottom:16px;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));"><path d="M13 2h-2v7H4v2h7v11h2V11h7V9h-7V2z" fill="#fbbf24" stroke="#ffffff" stroke-width="0.5"/></svg></div>' +
-      '<div style="color:#ffffff;font-size:2rem;font-weight:900;letter-spacing:.08em;margin-bottom:8px;text-shadow:0 2px 4px rgba(0,0,0,.5);font-family:Georgia,serif;">THE HOLY BIBLE</div>' +
-      '<div style="color:#fca5a5;font-size:1.1rem;font-weight:600;margin-bottom:16px;letter-spacing:.03em;">King James Version</div>' +
-      '<div style="color:#e0e7ff;font-size:0.95rem;margin-bottom:24px;font-style:italic;">Read it. Search it. Share it.</div>' +
-      '<div style="display:inline-block;background:linear-gradient(180deg,#ef4444 0%,#b91c1c 100%);color:#ffffff;font-weight:700;padding:16px 48px;border-radius:12px;font-size:1.05rem;letter-spacing:.08em;box-shadow:0 6px 20px rgba(220,38,38,.4),inset 0 1px 0 rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.3);text-transform:uppercase;">Read the Bible</div>' +
-      '</div>';
-    // Insert after the GOD BLESS container
-    var container = target;
-    while (container && container !== document.body && !container.nextElementSibling) {
-      container = container.parentElement;
-    }
-    if (container && container.parentElement) {
-      container.parentElement.insertBefore(card, container.nextElementSibling);
-    } else {
-      target.parentElement.appendChild(card);
-    }
-    return true;
-  }
-  var tries = 0;
-  var iv = setInterval(function() {
-    if (injectBible() || ++tries > 40) clearInterval(iv);
-  }, 500);
-})();
-</script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"ac39aafd2d2d464e868ce7983d50f7d3","r":1}' crossorigin="anonymous"></script>
-</body>
+          if (container && container.parentElement) {
+            container.parentElement.insertBefore(card, container.nextElementSibling);
+          } else {
+            target.parentElement.appendChild(card);
+          }
+          return true;
+        }
+        var tries = 0;
+        var iv = setInterval(function() {
+          if (injectBible() || ++tries > 40) clearInterval(iv);
+        }, 500);
+      })();
+    </script>
+
+    <script>
+      /* Kings Corner + Today's Board injection */
+      (function() {
+        function esc(s) {
+          return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+          });
+        }
+        function matchupHtml(p) {
+          var parts = String(p.matchup || '').split(/(\s+vs\.?\s+|\s+@\s+)/i);
+          if (parts.length === 3 && (p.logoA || p.logoB)) {
+            var a = (p.logoA ? '<img class="team-logo" src="' + p.logoA + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + esc(parts[0]);
+            var b = (p.logoB ? '<img class="team-logo" src="' + p.logoB + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') + esc(parts[2]);
+            return a + esc(parts[1]) + b;
+          }
+          return esc(p.matchup || '');
+        }
+        var LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 10.5V8a5 5 0 0 1 10 0v2.5" stroke="#F4BF43" stroke-width="2.2"/><rect x="4.5" y="10.5" width="15" height="9.5" rx="2" fill="#F4BF43"/><circle cx="12" cy="15.2" r="1.7" fill="#121D34"/></svg>';
+        function kcSection() {
+          var sec = document.createElement('section');
+          sec.id = 'kings-corner';
+          sec.innerHTML = '<div class="head"><div><h2><img class="kc-crown" src="https://parlaykings.net/crown.png" alt="">Kings Corner</h2>' +
+            '<div class="sub">Five high-probability picks from the board, free for everyone every day. Premium unlocks the rest.<span id="kc-picks-date"></span></div></div>' +
+            '<a class="view-link" href="https://parlaykings.net">View Full Slate</a></div>' +
+            '<div id="kc-free-picks"><p class="fineprint">Loading today\'s picks...</p></div>' +
+            '<p class="fineprint" id="kc-picks-note">Kings Corner picks are ranked by the confidence bands that have performed best over the trailing 30 days, not by raw confidence alone.</p>';
+          return sec;
+        }
+        function boardSection() {
+          var sec = document.createElement('section');
+          sec.id = 'todays-board';
+          sec.innerHTML = '<div class="head"><div><h2><span class="h2-star" aria-hidden="true">\u2605</span>Today\'s Board</h2>' +
+            '<div class="sub">Every game on the board is analyzed and logged. Members see every pick, every confidence, and the full reasoning.<span id="tb-date"></span></div></div>' +
+            '<a class="view-link" href="https://parlaykings.net/buy?tier=premium">Unlock the Board</a></div>' +
+            '<div id="tb-list"><p class="fineprint">Loading today\'s board...</p></div>' +
+            '<div class="slate-foot"><p id="tb-note">Every matchup on today\'s board, with full analysis for each pick.</p>' +
+            '<a class="tb-btn" href="https://parlaykings.net/buy?tier=premium">Unlock the Full Board</a></div>';
+          return sec;
+        }
+
+        function confBarHtml(c){
+          if (c === null || c === undefined || isNaN(Number(c))) return '';
+          var n = Math.max(0, Math.min(100, Number(c)));
+          var cls = n >= 75 ? ' hi' : (n < 65 ? ' lo' : '');
+          return '<div class="conf-bar' + cls + '"><span style="width:' + n + '%"></span></div>';
+        }
+        function formatAnalysisHtml(text){
+          if (!text) return '';
+          var blocks = String(text).replace(/\r\n/g, '\n').replace(/(?:^|\n+)\s*\*{0,2}Market anchor:\*{0,2}[^\n]*/gi, '').split(/\n{2,}/);
+          var out = [];
+          function fmtInline(s){
+            return esc(s).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+          }
+          for (var i = 0; i < blocks.length; i++){
+            var b = blocks[i].trim();
+            if (!b || /^-{3,}$/.test(b)) continue;
+            b = b.replace(/^-{3,}\s*\n?/, '').trim();
+            if (!b) continue;
+            var mlMatch = b.match(/^\*{0,2}Market Line(?:\s*\(([^)]+)\))?:\*{0,2}\s*([\s\S]*)$/i);
+            if (mlMatch){
+              var book = mlMatch[1] ? ' &middot; ' + esc(mlMatch[1].trim()) : '';
+              out.push('<div class="pk-market-box"><div class="pk-box-kicker">Market Line' + book + '</div><div class="pk-box-body">' + fmtInline(mlMatch[2].trim()) + '</div></div>');
+              continue;
+            }
+            if (/^\*{0,2}Market anchor:\*{0,2}/i.test(b)) continue;
+            out.push('<p class="pk-para">' + fmtInline(b) + '</p>');
+          }
+          return out.join('');
+        }
+        var CLOSE_BTN_HTML = '<button type="button" class="analysis-close" onclick="var r=this.closest(\'.has-analysis\');if(r){var b=r.querySelector(\'.analysis-body\');if(b)b.hidden=true;var top=r.getBoundingClientRect().top;if(top<76)r.scrollIntoView({behavior:\'smooth\',block:\'nearest\'});}event.stopPropagation();">Collapse Breakdown &uarr;</button>';
+        function analysisBodyHtml(p) {
+          return '<div class="analysis-body" hidden><div class="analysis-hdr"><span>SAM 1.7.2 Breakdown</span>' +
+            (p.result && p.result !== 'Pending' ? '<span style="float:right;color:#ffd34d">' + esc(p.result) + '</span>' : '') +
+            '</div><div class="analysis-txt">' + formatAnalysisHtml(p.analysis) + '</div>' +
+            (p.resultSummary ? '<span class="result-line">' + esc(p.resultSummary) + '</span>' : '') + CLOSE_BTN_HTML + '</div>';
+        }
+        function tryUnlock(boardDate) {
+          fetch('https://ai.grimaldi.tv/api/landing-board', { credentials: 'include' })
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(b){
+              if (!b || !b.ok) return;
+              if (b.date !== boardDate) return;
+              var byMatchup = {};
+              (b.picks || []).forEach(function(p){ byMatchup[p.matchup] = p; });
+              document.querySelectorAll('#kings-corner .pickrow[data-matchup], #todays-board .slate-card[data-matchup]').forEach(function(row){
+                var p = byMatchup[row.getAttribute('data-matchup')];
+                if (!p) return;
+                var lock = row.querySelector('.sc-lock');
+                if (lock) {
+                  lock.outerHTML = '<span class="sc-open">Pick: <b style="color:#ffd34d">' + esc(p.pick) + '</b>' +
+                    (p.startTime ? ' &middot; ' + esc(p.startTime) : '') + '</span>';
+                  if (p.confidence != null) {
+                    var op = row.querySelector('.sc-open');
+                    if (op) op.insertAdjacentHTML('beforebegin', '<span class="conf"><span class="lab">Confidence</span><br><span class="val">' + p.confidence + '%</span>' + confBarHtml(p.confidence) + '</span>');
+                  }
+                }
+                if (p.analysis) {
+                  row.classList.add('has-analysis');
+                  row.insertAdjacentHTML('beforeend', '<span class="tap-slot"><span class="tap">Full</span></span>' + analysisBodyHtml(p));
+                }
+              });
+
+              var finMap = {};
+              (b.picks || []).forEach(function(p){ if (p.result === 'Win' || p.result === 'Loss' || p.result === 'Push') finMap[p.matchup] = 1; });
+              var tbList = document.getElementById('tb-list');
+              if (tbList && Object.keys(finMap).length) {
+                var kids = Array.prototype.slice.call(tbList.children);
+                kids.sort(function(a, b){
+                  var fa = finMap[a.getAttribute('data-matchup')] ? 1 : 0;
+                  var fb = finMap[b.getAttribute('data-matchup')] ? 1 : 0;
+                  if (fa !== fb) return fa - fb;
+                  var ta = a.getAttribute('data-tmin'); var tbn = b.getAttribute('data-tmin');
+                  ta = (ta === '' || ta == null) ? null : parseInt(ta, 10);
+                  tbn = (tbn === '' || tbn == null) ? null : parseInt(tbn, 10);
+                  if (ta == null && tbn == null) return 0;
+                  if (ta == null) return 1;
+                  if (tbn == null) return -1;
+                  return ta - tbn;
+                });
+                kids.forEach(function(k){ tbList.appendChild(k); });
+              }
+            })
+            .catch(function(){});
+        }
+        document.addEventListener('click', function(e){
+          var row = e.target && e.target.closest ? e.target.closest('.has-analysis') : null;
+          if (!row) return;
+          var body = row.querySelector('.analysis-body');
+          if (body) body.hidden = !body.hidden;
+        });
+        function loadData() {
+          fetch('https://parlaykings.net/api/landing-data')
+            .then(function(r){ if (!r.ok) throw new Error('bad status'); return r.json(); })
+            .then(function(d){
+              if (!d || d.ok !== true) throw new Error('bad payload');
+              var boardLabel = d.boardLabel || d.todayLabel;
+              document.getElementById('kc-picks-date').textContent = ' \u2014 ' + boardLabel + '.';
+              document.getElementById('tb-date').textContent = ' \u2014 ' + boardLabel + '.';
+              var fp = document.getElementById('kc-free-picks');
+              var tb = document.getElementById('tb-list');
+              if (d.boardCount > 0) {
+                fp.innerHTML = d.freePicks.map(function(p){
+                  var inner = '<span class="lg">' + esc(p.league) + '</span>' +
+                    '<span class="match">' + matchupHtml(p) + '</span>' +
+                    '<span class="pickline">Pick: <b>' + esc(p.pick) + '</b>' + (p.startTime ? ' &middot; ' + esc(p.startTime) : '') + '</span>' +
+                    '<span class="conf"><span class="lab">Confidence</span><br><span class="val">' +
+                    (p.confidence === null ? '\u2014' : p.confidence + '%') + '</span>' + confBarHtml(p.confidence) + '</span>';
+                  return '<div class="pickrow" data-matchup="' + esc(p.matchup) + '">' + inner + '</div>';
+                }).join('');
+                document.getElementById('kc-picks-note').textContent =
+                  (d.boardIsToday ? '' : 'Today\'s board hasn\'t posted yet \u2014 showing the most recent board. ') +
+                  'Kings Corner picks are ranked by the confidence bands that have performed best over the trailing 30 days, not by raw confidence alone. Picks shown for ' + boardLabel + '.';
+                function tmin(s){ if (!s) return null; var m = /(\d+):(\d+)\s*(AM|PM)/i.exec(s); if (!m) return null; var h = parseInt(m[1], 10) % 12; if (/PM/i.test(m[3])) h += 12; return h * 60 + parseInt(m[2], 10); }
+                function openCard(p){ return '<div class="slate-card" data-matchup="' + esc(p.matchup) + '" data-tmin="' + (tmin(p.startTime) == null ? '' : tmin(p.startTime)) + '"><span class="lg">' + esc(p.league) + '</span>' + '<span class="sc-match">' + matchupHtml(p) + '</span>' + (p.confidence != null ? '<span class="conf"><span class="lab">Confidence</span><br><span class="val">' + p.confidence + '%</span>' + confBarHtml(p.confidence) + '</span>' : '') + '<span class="sc-open">Pick: <b style="color:#ffd34d">' + esc(p.pick) + '</b>' + (p.startTime ? ' &middot; ' + esc(p.startTime) : '') + '</span></div>'; }
+                function lockCard(p){ return '<div class="slate-card" data-matchup="' + esc(p.matchup) + '" data-tmin="' + (tmin(p.startTime) == null ? '' : tmin(p.startTime)) + '"><span class="lg">' + esc(p.league) + '</span>' + '<span class="sc-match">' + matchupHtml(p) + '</span>' + '<span class="sc-lock">' + LOCK + ' Prediction locked' + (p.startTime ? ' &middot; ' + esc(p.startTime) : '') + '</span></div>'; }
+                var slateItems = (d.slate || []).map(function(p, i){ return { p: p, i: i, t: tmin(p.startTime), free: false, block: 0 }; });
+                var stArr = slateItems.map(function(x){ return x.t; });
+                var dropAt = -1;
+                for (var si = 0; si + 1 < stArr.length; si++) { if (stArr[si] != null && stArr[si + 1] != null && stArr[si + 1] < stArr[si]) { dropAt = si + 1; break; } }
+                var nowET = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+                var nowMin = nowET.getHours() * 60 + nowET.getMinutes();
+                var maxT = null; stArr.forEach(function(x){ if (x != null && (maxT == null || x > maxT)) maxT = x; });
+                var bnd; if (dropAt >= 0) bnd = dropAt; else if (!d.boardIsToday || (maxT != null && maxT + 180 <= nowMin)) bnd = 0; else bnd = slateItems.length;
+                slateItems.forEach(function(x, idx){ x.block = idx < bnd ? 0 : 1; });
+                var allItems = slateItems.slice();
+                (d.freePicks || []).forEach(function(p, i){ var t = tmin(p.startTime); var block; if (t == null || !d.boardIsToday) block = 1; else block = (t + 180 <= nowMin) ? 1 : 0; allItems.push({ p: p, i: 1000 + i, t: t, free: true, block: block }); });
+                allItems.sort(function(a, b){ if (a.block !== b.block) return a.block - b.block; if (a.t == null && b.t == null) return a.i - b.i; if (a.t == null) return 1; if (b.t == null) return -1; return a.t !== b.t ? a.t - b.t : a.i - b.i; });
+                var rows = allItems.map(function(x){ return x.free ? openCard(x.p) : lockCard(x.p); });
+                tb.innerHTML = rows.join('');
+                document.getElementById('tb-note').textContent =
+                  rows.length + ' matchup' + (rows.length === 1 ? '' : 's') + ' on the board, ' + d.boardCount + ' picks logged. Kings Corner picks are free in full \u2014 members see every pick, every confidence, and the full analysis.';
+                tryUnlock(d.boardDate);
+              } else {
+                fp.innerHTML = '<p class="fineprint">No picks logged for today yet. The board posts in the morning \u2014 check back after the daily run.</p>';
+                tb.innerHTML = '<p class="fineprint">No picks logged for today yet. The board posts in the morning \u2014 check back after the daily run.</p>';
+                document.getElementById('tb-note').textContent = 'The full board posts with the morning run.';
+              }
+            })
+            .catch(function(){
+              var fp = document.getElementById('kc-free-picks');
+              if (fp) fp.innerHTML = '<p class="fineprint">Today\'s picks are live on <a href="https://parlaykings.net" style="color:#f5b921;font-weight:700;">parlaykings.net</a>.</p>';
+              var tb = document.getElementById('tb-list');
+              if (tb) tb.innerHTML = '<p class="fineprint">Today\'s board is live on <a href="https://parlaykings.net" style="color:#f5b921;font-weight:700;">parlaykings.net</a>.</p>';
+            });
+        }
+        function build() {
+          if (document.getElementById('kings-corner')) return true;
+          var bible = document.getElementById('bible-promo-card');
+          if (!bible || !bible.parentElement) return false;
+          bible.parentElement.insertBefore(kcSection(), bible);
+          bible.parentElement.insertBefore(boardSection(), bible.nextElementSibling);
+          loadData();
+          return true;
+        }
+        function fallback() {
+          if (document.getElementById('kings-corner')) return true;
+          var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          var node, target = null;
+          while (node = walker.nextNode()) {
+            if (node.nodeValue && node.nodeValue.indexOf('GOD BLESS THE USA') !== -1) { target = node.parentElement; break; }
+          }
+          if (!target) return false;
+          var container = target;
+          while (container && container !== document.body && !container.nextElementSibling) container = container.parentElement;
+          var kc = kcSection(), bd = boardSection();
+          if (container && container.parentElement) {
+            container.parentElement.insertBefore(kc, container.nextElementSibling);
+            container.parentElement.insertBefore(bd, kc.nextElementSibling);
+          } else {
+            target.parentElement.appendChild(kc);
+            target.parentElement.appendChild(bd);
+          }
+          loadData();
+          return true;
+        }
+        var tries = 0;
+        var iv = setInterval(function() {
+          if (build()) { clearInterval(iv); return; }
+          if (++tries > 40) { clearInterval(iv); fallback(); }
+        }, 500);
+      })();
+    </script>
+
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"ac39aafd2d2d464e868ce7983d50f7d3","r":1}' crossorigin="anonymous"></script>
+
+    <footer id="grimaldi-network-footer">
+      <div class="gnf-inner">
+        <div class="gnf-brand">
+          <div class="gnf-title">The Grimaldi Network</div>
+          <div class="gnf-badge">Live Every Saturday &bull; 11 AM ET</div>
+        </div>
+        <div class="gnf-grid">
+          <div>
+            <div class="gnf-col-title">The Show</div>
+            <nav class="gnf-links">
+              <a href="/Episodes">Episodes</a>
+              <a href="/Blog">Blog</a>
+              <a href="/FunnyPhotos">Funny Photos</a>
+              <a href="/Store">Store</a>
+            </nav>
+          </div>
+          <div>
+            <div class="gnf-col-title">Network</div>
+            <nav class="gnf-links">
+              <a href="https://parlaykings.net">ParlayKings</a>
+              <a href="https://videos.grimaldi.tv">Videos</a>
+              <a href="https://live.grimaldi.tv">Live</a>
+              <a href="https://vault.grimaldi.tv">Clip Vault</a>
+              <a href="https://bible.grimaldi.tv">Holy Bible (KJV)</a>
+              <a href="https://luella.grimaldi.tv">Luella's World</a>
+              <a href="https://dennis.grimaldi.tv">Dennis News</a>
+            </nav>
+          </div>
+          <div>
+            <div class="gnf-col-title">Sports</div>
+            <nav class="gnf-links">
+              <a href="https://football.grimaldi.tv">Football</a>
+              <a href="https://basketball.grimaldi.tv">Basketball</a>
+              <a href="https://mlb.grimaldi.tv">MLB</a>
+              <a href="https://nhl.grimaldi.tv">NHL</a>
+              <a href="https://tennis.grimaldi.tv">Tennis</a>
+              <a href="https://wnba.grimaldi.tv">WNBA</a>
+              <a href="https://ufc.grimaldi.tv">UFC</a>
+            </nav>
+          </div>
+        </div>
+        <div class="gnf-copy">GRIMALDI.TV &mdash; The Drew Grimaldi Podcast</div>
+      </div>
+    </footer>
+  </body>
 </html>
